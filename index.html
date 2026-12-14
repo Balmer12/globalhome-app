@@ -17,6 +17,9 @@ main{max-width:720px;margin:0 auto;padding:12px}
 .card h2{margin:0 0 4px;font-size:17px}
 .meta{font-size:13px;color:#6b5a50;margin-bottom:8px}
 .vorschau{background:#f7f2ee;border-radius:8px;padding:10px;font-size:14px;margin:8px 0}
+.sprachen{display:flex;gap:6px;margin-top:10px}
+.sprachen button{flex:1;padding:7px;border:1px solid #523223;background:#fff;color:#523223;border-radius:16px;font-size:13px}
+.sprachen button.on{background:#523223;color:#fff}
 .knoepfe{display:flex;gap:8px}
 .knoepfe button{flex:1;padding:12px;border:0;border-radius:8px;font-size:15px;font-weight:600}
 .hinweis button{padding:8px 12px;border:0;border-radius:8px;font-size:14px}
@@ -41,6 +44,8 @@ const REPO="Balmer12/globalhome-akquise", DATEI="verwaltungen.csv";
 const REGION={
  de:{biel:"in Biel und im Seeland",seeland:"in Biel und im Seeland",jura:"im Berner Jura",solothurn:"in Solothurn und Umgebung",bern:"in Bern und Umgebung"},
  fr:{biel:"à Bienne et dans le Seeland",seeland:"à Bienne et dans le Seeland",jura:"dans le Jura bernois",solothurn:"à Soleure et environs",bern:"à Berne et environs"}};
+const SPRACHNAME={de:"Deutsch",fr:"Französisch",beide:"Deutsch + Französisch"};
+const SPRACHKURZ={de:"DE",fr:"FR",beide:"DE + FR"};
 const NAMEN={bereit:"Zu prüfen",freigegeben:"Freigegeben",gesendet:"Gesendet",alle:"Alle"};
 const app=document.getElementById("app");
 const offen=new Set();
@@ -53,6 +58,8 @@ function val(id){return document.getElementById(id).value.trim()}
 function melde(t){const m=document.getElementById("meldung");m.textContent=t;m.style.display="block";clearTimeout(melde.t);melde.t=setTimeout(()=>m.style.display="none",2500)}
 function b64zuText(b){const bin=atob(b.replace(/\n/g,""));const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new TextDecoder().decode(a)}
 function textZuB64(t){const a=new TextEncoder().encode(t);let s="";for(let i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)}
+function sprache(o){return ["de","fr","beide"].includes(o.sprache)?o.sprache:"de"}
+function gebiet(o){return REGION.de[o.gebiet]?o.gebiet:"biel"}
 
 async function api(datei,methode,body){
  const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${datei}`,{method:methode,cache:"no-store",
@@ -80,6 +87,12 @@ async function aendern(firma,fn,nachricht){
   catch(e){if(e.status!==409||v===1)throw e}
  }
 }
+function einsetzen(s,firma,g,maskieren){
+ const m=maskieren?esc:(x=>x);
+ return String(s).split("@@FIRMA@@").join(m(firma))
+  .split("@@REGION_DE@@").join(m(REGION.de[g]))
+  .split("@@REGION_FR@@").join(m(REGION.fr[g]));
+}
 
 function zeigeLogin(){
  app.innerHTML=`<div class="card"><h2>Anmelden</h2><p class="meta">Gib einmal deinen GitHub-Schlüssel ein (beginnt mit github_pat_). Er wird nur auf diesem Gerät gespeichert.</p>
@@ -91,25 +104,26 @@ function zeigeLogin(){
  };
 }
 function karte(o,i){
- const sp=o.sprache==="fr"?"fr":"de";
+ const sp=sprache(o), g=gebiet(o);
  if(bearbeite===o.firma)return `<div class="card"><h2>${esc(o.firma)}</h2>
   <label>E-Mail</label><input id="f_email" value="${esc(o.email)}">
-  <label>Sprache</label><select id="f_sprache"><option value="de"${sp==="de"?" selected":""}>Deutsch</option><option value="fr"${sp==="fr"?" selected":""}>Französisch</option></select>
-  <label>Gebiet</label><select id="f_gebiet">${["biel","seeland","bern","jura","solothurn"].map(g=>`<option${o.gebiet===g?" selected":""}>${g}</option>`).join("")}</select>
+  <label>Sprache</label><select id="f_sprache">${["de","fr","beide"].map(s=>`<option value="${s}"${sp===s?" selected":""}>${SPRACHNAME[s]}</option>`).join("")}</select>
+  <label>Gebiet</label><select id="f_gebiet">${["biel","seeland","bern","jura","solothurn"].map(x=>`<option${o.gebiet===x?" selected":""}>${x}</option>`).join("")}</select>
   <label>Notiz</label><textarea id="f_notiz" rows="2">${esc(o.notiz)}</textarea>
   <div class="knoepfe"><button class="ok" data-a="speichern" data-i="${i}">Speichern</button><button class="grau" data-a="abbrechen">Abbrechen</button></div></div>`;
- const region=REGION[sp][o.gebiet]||REGION[sp].biel;
  const vs=VORSCHAU&&VORSCHAU[sp];
- const ersetze=s=>String(s).split("@@FIRMA@@").join(o.firma).split("@@REGION@@").join(region);
- const betreff=vs?ersetze(vs.betreff):(sp==="fr"?`Présentation Global Home – travaux de peinture ${region}`:`Vorstellung Global Home – Malerarbeiten ${region}`);
+ const betreff=vs?einsetzen(vs.betreff,o.firma,g,false):"Vorschau wird erstellt…";
+ const offenBar=["bereit","freigegeben"].includes(o.status);
  let k=`<div class="card"><h2>${esc(o.firma)} <span class="badge">${esc(o.status)}</span></h2><div class="meta">${esc(o.ort)}${o.website?" · "+esc(o.website):""}${o.datum?" · gesendet am "+esc(o.datum):""}</div>`;
  if(o.email){
-  k+=`<div class="vorschau"><b>An:</b> ${esc(o.email)}<br><b>Sprache:</b> ${sp==="fr"?"Französisch":"Deutsch"}<br><b>Betreff:</b> ${esc(betreff)}</div>`;
+  k+=`<div class="vorschau"><b>An:</b> ${esc(o.email)}<br><b>Sprache:</b> ${SPRACHNAME[sp]}<br><b>Betreff:</b> ${esc(betreff)}`;
+  if(offenBar)k+=`<div class="sprachen">${["de","fr","beide"].map(s=>`<button class="${s===sp?"on":""}" data-a="sprache" data-s="${s}" data-i="${i}">${SPRACHKURZ[s]}</button>`).join("")}</div>`;
+  k+=`</div>`;
   if(vs){
    const auf=offen.has(o.firma);
    k+=`<button class="grau voll" data-a="ansehen" data-i="${i}">${auf?"Mail schliessen":"Mail ansehen"}</button>`;
    if(auf){
-    const h=String(vs.html).split("@@FIRMA@@").join(esc(o.firma)).split("@@REGION@@").join(esc(region));
+    const h=einsetzen(vs.html,o.firma,g,true);
     k+=`<iframe class="mail" sandbox="allow-same-origin" srcdoc="${esc(h)}" onload="try{this.style.height=(this.contentDocument.documentElement.scrollHeight+10)+'px'}catch(e){}"></iframe>`;
    }
   }
@@ -138,6 +152,7 @@ app.addEventListener("click",async e=>{
   if(a==="neu"){await laden();await vorschauLaden();melde("Aktualisiert")}
   else if(a==="ab"){schreib("gh_token","");token="";zeigeLogin();return}
   else if(a==="ansehen"){offen.has(o.firma)?offen.delete(o.firma):offen.add(o.firma)}
+  else if(a==="sprache"){if(b.dataset.s===sprache(o))return;b.disabled=true;await aendern(o.firma,x=>{x.sprache=b.dataset.s},"Sprache: "+o.firma);melde("Sprache: "+SPRACHNAME[b.dataset.s])}
   else if(a==="edit"){bearbeite=o.firma}
   else if(a==="abbrechen"){bearbeite=null}
   else if(a==="senden"){b.disabled=true;await aendern(o.firma,x=>{x.status="freigegeben"},"Freigegeben: "+o.firma);melde("Freigegeben ✓")}

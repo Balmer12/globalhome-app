@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global Home – Freigabe</title>
+<style>
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f7f2ee;color:#2b1a12}
+header{background:#523223;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:18px}
+header small{opacity:.8}
+main{max-width:720px;margin:0 auto;padding:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.tabs button{border:1px solid #523223;background:#fff;color:#523223;border-radius:20px;padding:7px 12px;font-size:14px}
+.tabs button.on{background:#523223;color:#fff}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card h2{margin:0 0 4px;font-size:17px}
+.meta{font-size:13px;color:#6b5a50;margin-bottom:8px}
+.vorschau{background:#f7f2ee;border-radius:8px;padding:10px;font-size:14px;margin:8px 0}
+.knoepfe{display:flex;gap:8px}
+.knoepfe button{flex:1;padding:12px;border:0;border-radius:8px;font-size:15px;font-weight:600}
+.hinweis button{padding:8px 12px;border:0;border-radius:8px;font-size:14px}
+.ok{background:#2e7d32;color:#fff}
+.edit,.grau{background:#e0d4cb;color:#523223}
+.nein{background:#c62828;color:#fff}
+input,select,textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbb9ad;border-radius:8px;font-size:15px;margin:4px 0 10px}
+label{font-size:13px;color:#6b5a50}
+.hinweis{text-align:center;color:#6b5a50;padding:24px 10px}
+.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:#efe6df;color:#523223;font-weight:normal}
+#meldung{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#523223;color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:10}
+</style>
+</head>
+<body>
+<header><h1>Global Home – Freigabe</h1><small>Verwaltungen anschreiben</small></header>
+<main id="app"></main>
+<div id="meldung"></div>
+<script>
+const REPO="Balmer12/globalhome-akquise", DATEI="verwaltungen.csv";
+const REGION={
+ de:{biel:"in Biel und im Seeland",seeland:"in Biel und im Seeland",jura:"im Berner Jura",solothurn:"in Solothurn und Umgebung",bern:"in Bern und Umgebung"},
+ fr:{biel:"à Bienne et dans le Seeland",seeland:"à Bienne et dans le Seeland",jura:"dans le Jura bernois",solothurn:"à Soleure et environs",bern:"à Berne et environs"}};
+const NAMEN={bereit:"Zu prüfen",freigegeben:"Freigegeben",gesendet:"Gesendet",alle:"Alle"};
+const app=document.getElementById("app");
+let token="",kopf=[],zeilen=[],sha="",ansicht="bereit",bearbeite=null;
+
+function lies(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}
+function schreib(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function val(id){return document.getElementById(id).value.trim()}
+function melde(t){const m=document.getElementById("meldung");m.textContent=t;m.style.display="block";clearTimeout(melde.t);melde.t=setTimeout(()=>m.style.display="none",2500)}
+function b64zuText(b){const bin=atob(b.replace(/\n/g,""));const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new TextDecoder().decode(a)}
+function textZuB64(t){const a=new TextEncoder().encode(t);let s="";for(let i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)}
+
+async function api(methode,body){
+ const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${DATEI}`,{method:methode,cache:"no-store",
+  headers:{"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json"},body:body?JSON.stringify(body):undefined});
+ if(!r.ok){const e=new Error("Fehler "+r.status);e.status=r.status;throw e}
+ return r.json();
+}
+async function laden(){
+ const d=await api("GET");sha=d.sha;
+ const z=b64zuText(d.content).split(/\r?\n/).filter(l=>l.trim()!=="");
+ kopf=z[0].split(";");
+ zeilen=z.slice(1).map(l=>{const t=l.split(";");const o={};kopf.forEach((k,i)=>o[k]=t[i]||"");return o});
+}
+function alsText(){return [kopf.join(";"),...zeilen.map(o=>kopf.map(k=>String(o[k]||"").replace(/[;\r\n]/g," ")).join(";"))].join("\n")+"\n"}
+async function aendern(firma,fn,nachricht){
+ for(let v=0;v<2;v++){
+  await laden();
+  const o=zeilen.find(x=>x.firma===firma);
+  if(!o)throw new Error("Firma nicht gefunden");
+  fn(o);
+  try{const d=await api("PUT",{message:nachricht,content:textZuB64(alsText()),sha});sha=d.content.sha;return}
+  catch(e){if(e.status!==409||v===1)throw e}
+ }
+}
+
+function zeigeLogin(){
+ app.innerHTML=`<div class="card"><h2>Anmelden</h2><p class="meta">Gib einmal deinen GitHub-Schlüssel ein (beginnt mit github_pat_). Er wird nur auf diesem Gerät gespeichert.</p>
+ <input id="tok" type="password" placeholder="github_pat_..."><div class="knoepfe"><button class="ok" id="los">Anmelden</button></div></div>`;
+ document.getElementById("los").onclick=async()=>{
+  token=val("tok");
+  try{await laden();schreib("gh_token",token);zeige()}
+  catch(e){melde(e.status===401?"Schlüssel ungültig":"Fehler: "+e.message)}
+ };
+}
+function karte(o,i){
+ const sp=o.sprache==="fr"?"fr":"de";
+ if(bearbeite===o.firma)return `<div class="card"><h2>${esc(o.firma)}</h2>
+  <label>E-Mail</label><input id="f_email" value="${esc(o.email)}">
+  <label>Sprache</label><select id="f_sprache"><option value="de"${sp==="de"?" selected":""}>Deutsch</option><option value="fr"${sp==="fr"?" selected":""}>Französisch</option></select>
+  <label>Gebiet</label><select id="f_gebiet">${["biel","seeland","bern","jura","solothurn"].map(g=>`<option${o.gebiet===g?" selected":""}>${g}</option>`).join("")}</select>
+  <label>Notiz</label><textarea id="f_notiz" rows="2">${esc(o.notiz)}</textarea>
+  <div class="knoepfe"><button class="ok" data-a="speichern" data-i="${i}">Speichern</button><button class="grau" data-a="abbrechen">Abbrechen</button></div></div>`;
+ const region=REGION[sp][o.gebiet]||REGION[sp].biel;
+ const text=sp==="fr"?`Présentation Global Home – travaux de peinture ${region}`:`Vorstellung Global Home – Malerarbeiten ${region}`;
+ let k=`<div class="card"><h2>${esc(o.firma)} <span class="badge">${esc(o.status)}</span></h2><div class="meta">${esc(o.ort)}${o.website?" · "+esc(o.website):""}</div>`;
+ if(o.email)k+=`<div class="vorschau"><b>An:</b> ${esc(o.email)}<br><b>Sprache:</b> ${sp==="fr"?"Französisch":"Deutsch"}<br><b>Mail:</b> ${esc(text)}</div>`;
+ if(o.notiz)k+=`<div class="meta">Notiz: ${esc(o.notiz)}</div>`;
+ if(o.status==="bereit")k+=`<div class="knoepfe"><button class="ok" data-a="senden" data-i="${i}">Senden</button><button class="edit" data-a="edit" data-i="${i}">Bearbeiten</button><button class="nein" data-a="nein" data-i="${i}">Nein</button></div>`;
+ else if(o.status==="freigegeben")k+=`<div class="knoepfe"><button class="grau" data-a="zurueck" data-i="${i}">Zurück zu «Zu prüfen»</button></div>`;
+ else if(!["kunde","gesendet","nachgefasst"].includes(o.status))k+=`<div class="knoepfe"><button class="edit" data-a="edit" data-i="${i}">Bearbeiten</button></div>`;
+ return k+`</div>`;
+}
+function zeige(){
+ const zahl=s=>zeilen.filter(o=>o.status===s).length;
+ let h=`<div class="tabs">`+Object.keys(NAMEN).map(k=>`<button data-tab="${k}" class="${k===ansicht?"on":""}">${NAMEN[k]}${k!=="alle"?" ("+zahl(k)+")":""}</button>`).join("")+`</div>`;
+ const liste=zeilen.map((o,i)=>({o,i})).filter(x=>ansicht==="alle"||x.o.status===ansicht);
+ if(!liste.length)h+=`<div class="hinweis">Nichts in dieser Liste.</div>`;
+ for(const {o,i} of liste)h+=karte(o,i);
+ h+=`<div class="hinweis"><button class="grau" data-a="neu">Neu laden</button> <button class="grau" data-a="ab">Abmelden</button></div>`;
+ app.innerHTML=h;
+}
+
+app.addEventListener("click",async e=>{
+ const b=e.target.closest("button");if(!b||b.id==="los")return;
+ if(b.dataset.tab){ansicht=b.dataset.tab;bearbeite=null;zeige();return}
+ const a=b.dataset.a,o=zeilen[b.dataset.i];
+ try{
+  if(a==="neu"){await laden();melde("Aktualisiert")}
+  else if(a==="ab"){schreib("gh_token","");token="";zeigeLogin();return}
+  else if(a==="edit"){bearbeite=o.firma}
+  else if(a==="abbrechen"){bearbeite=null}
+  else if(a==="senden"){b.disabled=true;await aendern(o.firma,x=>{x.status="freigegeben"},"Freigegeben: "+o.firma);melde("Freigegeben ✓")}
+  else if(a==="nein"){if(!confirm(o.firma+" nicht anschreiben?"))return;b.disabled=true;await aendern(o.firma,x=>{x.status="abgelehnt"},"Abgelehnt: "+o.firma);melde("Wird nicht angeschrieben")}
+  else if(a==="zurueck"){b.disabled=true;await aendern(o.firma,x=>{x.status="bereit"},"Zurück: "+o.firma);melde("Zurück in «Zu prüfen»")}
+  else if(a==="speichern"){
+   const v={email:val("f_email"),sprache:val("f_sprache"),gebiet:val("f_gebiet"),notiz:val("f_notiz")};
+   b.disabled=true;
+   await aendern(o.firma,x=>{Object.assign(x,v);if(v.email&&["neu","keine_mail"].includes(x.status))x.status="bereit"},"Bearbeitet: "+o.firma);
+   bearbeite=null;melde("Gespeichert ✓");
+  }
+  zeige();
+ }catch(err){melde("Fehler: "+err.message);b.disabled=false}
+});
+
+(async()=>{
+ token=lies("gh_token");
+ if(!token)return zeigeLogin();
+ try{await laden();zeige()}catch(e){zeigeLogin();melde("Bitte neu anmelden")}
+})();
+</script>
+</body>
+</html>

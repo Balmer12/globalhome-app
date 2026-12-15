@@ -287,6 +287,7 @@ function bauKarte(e,i){
  if(kontakte.length){
   k+=kontakte.map((c,ci)=>`<div class="kontakt"><div class="k-name">${esc(c.name)} <span class="badge">${c.typ==="firma"?"Firma":"Privat"}</span></div>
    <div class="meta" style="margin:2px 0 0">${esc(c.rolle)}${c.adresse?" · "+esc(c.adresse):""}</div>
+   ${c.typ==="firma"?(c.email?`<div class="meta" style="margin:2px 0 0">✉ ${esc(c.email)}${c.website?` · <a href="${esc(c.website)}" target="_blank" rel="noopener">Website</a>`:""}</div>`:`<div class="meta" style="margin:2px 0 0">Mail-Adresse nicht automatisch gefunden</div>`):""}
    ${["neu","gemerkt"].includes(e.status)?(c.typ==="firma"
      ?`<button class="k-knopf ok" data-a="baumail" data-i="${i}" data-k="${ci}">Mail an diese Firma</button>`
      :`<button class="k-knopf edit" data-a="baubrief" data-i="${i}" data-k="${ci}">Brief drucken</button>`):""}
@@ -374,7 +375,9 @@ async function bauKlick(b){
   else if(a==="bauzurueck"){b.disabled=true;await bauAendern(e.id,x=>{x.status="gemerkt"},"Baugesuch: nicht senden");melde("Zurück bei «Gemerkt»")}
   else if(a==="baumail"){
    const c=(e.kontakte||[])[b.dataset.k];
-   e.empfaenger=c?c.name:"";bauMail=e.id;
+   e.empfaenger=c?c.name:"";
+   if(c&&c.email&&!e.email)e.email=c.email;
+   bauMail=e.id;
   }
   else if(a==="baufreigeben"){
    const v={email:val("b_email"),projekt:val("b_projekt"),ort:val("b_ort"),sprache:val("b_sprache")};

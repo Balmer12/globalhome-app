@@ -35,11 +35,19 @@ input,select,textarea{width:100%;box-sizing:border-box;padding:10px;border:1px s
 label{font-size:13px;color:#6b5a50}
 .hinweis{text-align:center;color:#6b5a50;padding:24px 10px}
 .badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:#efe6df;color:#523223;font-weight:normal}
+.modus{display:flex;gap:0;margin:4px 0 6px;border:1px solid #523223;border-radius:10px;overflow:hidden}
+.modus button{flex:1;padding:10px;border:0;background:#fff;color:#523223;font-size:15px;font-weight:600}
+.modus button.on{background:#523223;color:#fff}
+.kontakt{border:1px solid #e6dad1;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:14px}
+.kontakt .k-name{font-weight:600}
+.kontakt .k-knopf{margin-top:6px;padding:8px 10px;border:0;border-radius:8px;font-size:14px;font-weight:600}
+.frist-bald{color:#c62828;font-weight:600}
+.beschrieb{font-size:13px;color:#4a3a30;margin:6px 0}
 #meldung{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#523223;color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:10}
 </style>
 </head>
 <body>
-<header><h1>Global Home – Freigabe</h1><small>Verwaltungen anschreiben</small></header>
+<header><h1>Global Home – Freigabe</h1><small id="untertitel">Verwaltungen anschreiben</small></header>
 <main id="app"></main>
 <div id="meldung"></div>
 <script>
@@ -54,6 +62,9 @@ const NAMEN={bereit:"Zu prüfen",freigegeben:"Freigegeben",gesendet:"Gesendet",n
 const app=document.getElementById("app");
 const offen=new Set();
 let token="",kopf=[],zeilen=[],sha="",ansicht="bereit",bearbeite=null,VORSCHAU=null;
+const BAU_DATEI="baugesuche.json";
+const BAU_NAMEN={neu:"Neu",gemerkt:"Gemerkt",freigegeben:"Freigegeben",erledigt:"Erledigt",alle:"Alle"};
+let modus="verwaltungen",bau=[],shaBau="",bauAnsicht="neu",bauMail=null;
 
 function lies(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}
 function schreib(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
@@ -94,6 +105,32 @@ async function aendern(firma,fn,nachricht){
   catch(e){if(e.status!==409||v===1)throw e}
  }
 }
+async function bauLaden(){
+ try{const d=await api(BAU_DATEI,"GET");shaBau=d.sha;bau=JSON.parse(b64zuText(d.content)||"[]")}
+ catch(e){if(e.status===404){bau=[];shaBau=""}else throw e}
+}
+async function bauAendern(id,fn,nachricht){
+ for(let v=0;v<2;v++){
+  await bauLaden();
+  const e=bau.find(x=>x.id===id);
+  if(!e)throw new Error("Baugesuch nicht gefunden");
+  fn(e);
+  const body={message:nachricht,content:textZuB64(JSON.stringify(bau,null,1)+"\n")};
+  if(shaBau)body.sha=shaBau;
+  try{const d=await api(BAU_DATEI,"PUT",body);shaBau=d.content.sha;return}
+  catch(err){if(err.status!==409||v===1)throw err}
+ }
+}
+function bauGruppe(st){return ["gesendet","brief","erledigt"].includes(st)?"erledigt":st}
+function bauEinsetzen(s,e,maskieren){
+ const m=maskieren?esc:(x=>x);
+ return String(s).split("@@PROJEKT@@").join(m(e.projekt||e.titel||"")).split("@@ORT@@").join(m(e.ort||e.gemeinde||""));
+}
+function fristBald(f){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(f||""))return false;
+ const [y,m,d]=f.split("-").map(Number);const t=new Date(y,m-1,d);const heute=new Date();heute.setHours(0,0,0,0);
+ const tage=(t-heute)/86400000;return tage>=0&&tage<=7;
+}
 function einsetzen(s,firma,g,maskieren){
  const m=maskieren?esc:(x=>x);
  return String(s).split("@@FIRMA@@").join(m(firma))
@@ -111,7 +148,7 @@ function zeigeLogin(){
  <input id="tok" type="password" placeholder="github_pat_..."><div class="knoepfe"><button class="ok" id="los">Anmelden</button></div></div>`;
  document.getElementById("los").onclick=async()=>{
   token=val("tok");
-  try{await laden();schreib("gh_token",token);await vorschauLaden();zeige()}
+  try{await laden();schreib("gh_token",token);await bauLaden();await vorschauLaden();zeige()}
   catch(e){melde(e.status===401?"Schlüssel ungültig":"Fehler: "+e.message)}
  };
 }
@@ -170,9 +207,125 @@ function karte(o,i){
  else if(!["kunde","stop"].includes(st))k+=`<div class="knoepfe"><button class="edit" data-a="edit" data-i="${i}">Bearbeiten</button></div>`;
  return k+`</div>`;
 }
+const MONATE={de:["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"],
+ fr:["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]};
+function briefOeffnen(e,k){
+ const sp=e.sprache==="fr"?"fr":"de";
+ const heute=new Date();
+ const datum=sp==="fr"?`Bienne, le ${heute.getDate()} ${MONATE.fr[heute.getMonth()]} ${heute.getFullYear()}`:`Biel/Bienne, ${heute.getDate()}. ${MONATE.de[heute.getMonth()]} ${heute.getFullYear()}`;
+ let logo="";
+ const roh=VORSCHAU&&VORSCHAU.de?VORSCHAU.de.html:"";
+ const treffer=roh.match(/data:image\/png;base64,[A-Za-z0-9+\/=]+/);
+ if(treffer)logo=`<img src="${treffer[0]}" style="width:170px;height:auto">`;
+ else logo=`<div style="font-size:24px;font-weight:bold;color:#523223">GLOBAL HOME</div>`;
+ const ort=e.ort||e.gemeinde||"", projekt=e.projekt||e.titel||"";
+ const adrZeilen=[k.name,...String(k.adresse||"").split(",").map(x=>x.trim()).filter(Boolean)].map(esc).join("<br>");
+ const T=sp==="fr"?{
+  betreff:`Votre projet de construction à ${esc(ort)}`,
+  anrede:"Madame, Monsieur,",
+  a1:`Nous avons vu que vous prévoyez un projet de construction à ${esc(ort)} : <b>${esc(projekt)}</b>.`,
+  a2:"Nous sommes Global Home, une entreprise familiale de Biel/Bienne spécialisée dans les travaux de peinture, de plâtrerie et de rénovation. Nous serions heureux de vous soumettre une offre sans engagement pour les travaux de peinture et de plâtrerie de votre projet, en règle générale sous 48 heures.",
+  a3:"Appelez-nous simplement au 032 342 06 06 ou écrivez-nous à info@globalhome.ch.",
+  gruss:"Avec nos meilleures salutations"
+ }:{
+  betreff:`Ihr Bauprojekt in ${esc(ort)}`,
+  anrede:`Guten Tag ${esc(k.name)}`,
+  a1:`Wir haben gesehen, dass Sie in ${esc(ort)} ein Bauprojekt planen: <b>${esc(projekt)}</b>.`,
+  a2:"Wir sind Global Home, ein Familienbetrieb aus Biel/Bienne für Maler- und Gipserarbeiten sowie Renovationen. Gerne offerieren wir Ihnen die Maler- und Gipserarbeiten für Ihr Projekt – unverbindlich und in der Regel innert 48 Stunden.",
+  a3:"Rufen Sie uns einfach an unter 032 342 06 06 oder schreiben Sie an info@globalhome.ch.",
+  gruss:"Freundliche Grüsse"
+ };
+ const doc=`<!DOCTYPE html><html lang="${sp}"><head><meta charset="utf-8"><title>Brief ${esc(k.name)}</title>
+<style>@page{size:A4;margin:0}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#2b2b2b;font-size:11pt;line-height:1.5}
+.seite{position:relative;width:210mm;height:297mm;box-sizing:border-box;padding:18mm 20mm 20mm 25mm}
+.absender{font-size:8.5pt;color:#6b5a50;margin-top:6mm}
+.empf{position:absolute;left:120mm;top:50mm;width:75mm;font-size:11pt;line-height:1.4}
+.datum{position:absolute;left:120mm;top:90mm;font-size:10pt}
+.text{position:absolute;left:25mm;right:20mm;top:105mm}
+h3{font-size:12pt;margin:0 0 8mm}p{margin:0 0 4mm}
+.fuss{position:absolute;left:25mm;right:20mm;bottom:14mm;border-top:1px solid #e6dad1;padding-top:3mm;font-size:8.5pt;color:#8a7a70}
+.knopf{position:fixed;top:10px;right:10px;padding:10px 16px;background:#523223;color:#fff;border:0;border-radius:8px;font-size:14px}
+@media print{.knopf{display:none}}</style></head><body>
+<button class="knopf" onclick="window.print()">Drucken / als PDF speichern</button>
+<div class="seite">${logo}<div class="absender">Global Home · Tiefenmattweg 32 · 2503 Biel/Bienne</div>
+<div class="empf">${adrZeilen}</div><div class="datum">${datum}</div>
+<div class="text"><h3>${T.betreff}</h3><p>${T.anrede}</p><p>${T.a1}</p><p>${T.a2}</p><p>${T.a3}</p>
+<p style="margin-top:8mm">${T.gruss}</p><p style="margin-top:12mm"><b>Ryan Balmer</b><br>Global Home</p></div>
+<div class="fuss">Global Home · Tiefenmattweg 32 · 2503 Biel/Bienne · Tel. 032 342 06 06 · info@globalhome.ch · www.globalhome.ch</div>
+</div></body></html>`;
+ const w=window.open("","_blank");
+ if(!w){melde("Bitte Pop-ups für diese Seite erlauben");return false}
+ w.document.open();w.document.write(doc);w.document.close();
+ return true;
+}
+function bauKarte(e,i){
+ const sp=["de","fr","beide"].includes(e.sprache)?e.sprache:"de";
+ const ort=e.ort||e.gemeinde||"";
+ let k=`<div class="card"><h2>${esc(e.projekt||e.titel)} <span class="badge">${esc(e.status)}</span></h2>
+  <div class="meta">${esc(e.gemeinde)}${e.kanton?" ("+esc(e.kanton)+")":""} · publiziert ${datumCH(e.publiziert)}${e.frist?` · <span class="${fristBald(e.frist)?"frist-bald":""}">Einsprachefrist ${datumCH(e.frist)}</span>`:""}</div>`;
+ if(e.bauort)k+=`<div class="meta">Bauort: ${esc(e.bauort)}</div>`;
+ if(e.beschrieb)k+=`<div class="beschrieb">${esc(e.beschrieb.slice(0,300))}</div>`;
+
+ if(bauMail===e.id){
+  const vs=VORSCHAU&&VORSCHAU["bau_"+sp];
+  k+=`<div class="vorschau"><b>Mail an ${esc(e.empfaenger)}</b>
+   <label>E-Mail-Adresse</label><input id="b_email" value="${esc(e.email)}" placeholder="z.B. info@firma.ch">
+   <label>Projekt (steht so in der Mail)</label><input id="b_projekt" value="${esc(e.projekt||e.titel)}">
+   <label>Ort</label><input id="b_ort" value="${esc(ort)}">
+   <label>Sprache</label><select id="b_sprache">${["de","fr","beide"].map(s=>`<option value="${s}"${sp===s?" selected":""}>${SPRACHNAME[s]}</option>`).join("")}</select>
+   ${vs?`<div><b>Betreff:</b> ${esc(bauEinsetzen(vs.betreff,e,false))}</div>`:""}</div>`;
+  if(vs){
+   const key="bau|"+e.id;
+   k+=`<button class="grau voll" data-a="bauansehen" data-i="${i}">${offen.has(key)?"Mail schliessen":"Mail ansehen"}</button>`;
+   if(offen.has(key))k+=`<iframe class="mail" sandbox="allow-same-origin" srcdoc="${esc(bauEinsetzen(vs.html,e,true))}" onload="try{this.style.height=(this.contentDocument.documentElement.scrollHeight+10)+'px'}catch(e){}"></iframe>`;
+  }
+  k+=`<div class="knoepfe"><button class="ok" data-a="baufreigeben" data-i="${i}">Senden (freigeben)</button><button class="grau" data-a="bauabbrechen">Abbrechen</button></div></div>`;
+  return k;
+ }
+
+ const kontakte=e.kontakte||[];
+ if(kontakte.length){
+  k+=kontakte.map((c,ci)=>`<div class="kontakt"><div class="k-name">${esc(c.name)} <span class="badge">${c.typ==="firma"?"Firma":"Privat"}</span></div>
+   <div class="meta" style="margin:2px 0 0">${esc(c.rolle)}${c.adresse?" · "+esc(c.adresse):""}</div>
+   ${["neu","gemerkt"].includes(e.status)?(c.typ==="firma"
+     ?`<button class="k-knopf ok" data-a="baumail" data-i="${i}" data-k="${ci}">Mail an diese Firma</button>`
+     :`<button class="k-knopf edit" data-a="baubrief" data-i="${i}" data-k="${ci}">Brief drucken</button>`):""}
+  </div>`).join("");
+ }else{
+  k+=`<div class="meta">Keine Beteiligten gefunden – Details im PDF der Radar-Mail.</div>`;
+ }
+ if(e.status==="freigegeben")k+=`<div class="info">Mail an <b>${esc(e.empfaenger)}</b> (${esc(e.email)}) geht beim nächsten Versand raus</div>`;
+ if(e.status==="gesendet")k+=`<div class="info">Mail an <b>${esc(e.empfaenger)}</b> gesendet am <b>${datumCH(e.datum)}</b></div>`;
+ if(e.status==="brief")k+=`<div class="info">Brief an <b>${esc(e.empfaenger)}</b> erstellt am <b>${datumCH(e.datum)}</b></div>`;
+ if(e.notiz)k+=`<div class="meta">Notiz: ${esc(e.notiz)}</div>`;
+
+ if(e.status==="neu")k+=`<div class="knoepfe"><button class="edit" data-a="baumerken" data-i="${i}">Merken</button><button class="nein" data-a="baunein" data-i="${i}">Nein</button></div>`;
+ else if(e.status==="gemerkt")k+=`<div class="knoepfe"><button class="ok" data-a="bauerledigt" data-i="${i}">Erledigt</button><button class="nein" data-a="baunein" data-i="${i}">Nein</button></div>`;
+ else if(e.status==="freigegeben")k+=`<div class="knoepfe"><button class="grau" data-a="bauzurueck" data-i="${i}">Nicht senden (zurück)</button></div>`;
+ else if(["gesendet","brief"].includes(e.status))k+=`<div class="knoepfe"><button class="ok" data-a="bauerledigt" data-i="${i}">Erledigt</button></div>`;
+ return k+`</div>`;
+}
+function zeigeBau(){
+ const zahl=g=>bau.filter(e=>bauGruppe(e.status)===g).length;
+ let h=`<div class="tabs">`+Object.keys(BAU_NAMEN).map(k=>`<button data-bautab="${k}" class="${k===bauAnsicht?"on":""}">${BAU_NAMEN[k]}${k!=="alle"?" ("+zahl(k)+")":""}</button>`).join("")+`</div>`;
+ const liste=bau.map((e,i)=>({e,i})).filter(x=>bauAnsicht==="alle"||bauGruppe(x.e.status)===bauAnsicht);
+ if(!bau.length)h+=`<div class="hinweis">Noch keine Baugesuche. Sie kommen ab dem nächsten Radar-Lauf (Mo–Fr ca. 6:15).</div>`;
+ else if(!liste.length)h+=`<div class="hinweis">Nichts in dieser Liste.</div>`;
+ for(const {e,i} of liste)h+=bauKarte(e,i);
+ return h;
+}
 function zeige(){
+ document.getElementById("untertitel").textContent=modus==="bau"?"Baugesuche bearbeiten":"Verwaltungen anschreiben";
+ const umschalter=`<div class="modus"><button data-modus="verwaltungen" class="${modus==="verwaltungen"?"on":""}">Verwaltungen</button><button data-modus="bau" class="${modus==="bau"?"on":""}">Baugesuche</button></div>`;
+ if(modus==="bau"){
+  app.innerHTML=umschalter+zeigeBau()+`<div class="hinweis"><button class="grau" data-a="neu">Neu laden</button> <button class="grau" data-a="ab">Abmelden</button></div>`;
+  return;
+ }
+ zeigeVerwaltungen(umschalter);
+}
+function zeigeVerwaltungen(umschalter){
  const zahl=s=>zeilen.filter(o=>o.status===s).length;
- let h=`<div class="tabs">`+Object.keys(NAMEN).map(k=>`<button data-tab="${k}" class="${k===ansicht?"on":""}">${NAMEN[k]}${k!=="alle"?" ("+zahl(k)+")":""}</button>`).join("")+`</div>`;
+ let h=umschalter+`<div class="tabs">`+Object.keys(NAMEN).map(k=>`<button data-tab="${k}" class="${k===ansicht?"on":""}">${NAMEN[k]}${k!=="alle"?" ("+zahl(k)+")":""}</button>`).join("")+`</div>`;
  const liste=zeilen.map((o,i)=>({o,i})).filter(x=>ansicht==="alle"||x.o.status===ansicht);
  if(!liste.length)h+=`<div class="hinweis">Nichts in dieser Liste.</div>`;
  for(const {o,i} of liste)h+=karte(o,i);
@@ -182,10 +335,13 @@ function zeige(){
 
 app.addEventListener("click",async e=>{
  const b=e.target.closest("button");if(!b||b.id==="los")return;
+ if(b.dataset.modus){modus=b.dataset.modus;schreib("modus",modus);bauMail=null;bearbeite=null;zeige();return}
  if(b.dataset.tab){ansicht=b.dataset.tab;bearbeite=null;zeige();return}
+ if(b.dataset.bautab){bauAnsicht=b.dataset.bautab;bauMail=null;zeige();return}
+ if(b.dataset.a&&b.dataset.a.startsWith("bau")){await bauKlick(b);return}
  const a=b.dataset.a,o=zeilen[b.dataset.i];
  try{
-  if(a==="neu"){await laden();await vorschauLaden();melde("Aktualisiert")}
+  if(a==="neu"){await laden();await bauLaden();await vorschauLaden();melde("Aktualisiert")}
   else if(a==="ab"){schreib("gh_token","");token="";zeigeLogin();return}
   else if(a==="ansehen"){const key=o.firma+"|"+b.dataset.art;offen.has(key)?offen.delete(key):offen.add(key)}
   else if(a==="sprache"){if(b.dataset.s===sprache(o))return;b.disabled=true;await aendern(o.firma,x=>{x.sprache=b.dataset.s},"Sprache: "+o.firma);melde("Sprache: "+SPRACHNAME[b.dataset.s])}
@@ -207,10 +363,46 @@ app.addEventListener("click",async e=>{
  }catch(err){melde("Fehler: "+err.message);b.disabled=false}
 });
 
+async function bauKlick(b){
+ const a=b.dataset.a,e=bau[b.dataset.i];
+ try{
+  if(a==="bauansehen"){const key="bau|"+e.id;offen.has(key)?offen.delete(key):offen.add(key)}
+  else if(a==="bauabbrechen"){bauMail=null}
+  else if(a==="baumerken"){b.disabled=true;await bauAendern(e.id,x=>{x.status="gemerkt"},"Baugesuch gemerkt");melde("Gemerkt ✓")}
+  else if(a==="baunein"){b.disabled=true;await bauAendern(e.id,x=>{x.status="nein"},"Baugesuch: nein");melde("Weggelegt")}
+  else if(a==="bauerledigt"){b.disabled=true;await bauAendern(e.id,x=>{x.status="erledigt"},"Baugesuch erledigt");melde("Erledigt ✓")}
+  else if(a==="bauzurueck"){b.disabled=true;await bauAendern(e.id,x=>{x.status="gemerkt"},"Baugesuch: nicht senden");melde("Zurück bei «Gemerkt»")}
+  else if(a==="baumail"){
+   const c=(e.kontakte||[])[b.dataset.k];
+   e.empfaenger=c?c.name:"";bauMail=e.id;
+  }
+  else if(a==="baufreigeben"){
+   const v={email:val("b_email"),projekt:val("b_projekt"),ort:val("b_ort"),sprache:val("b_sprache")};
+   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)){melde("Bitte eine gültige E-Mail-Adresse eingeben");return}
+   const empf=e.empfaenger;
+   b.disabled=true;
+   await bauAendern(e.id,x=>{Object.assign(x,v);x.empfaenger=empf;x.status="freigegeben"},"Baugesuch-Mail freigegeben: "+empf);
+   bauMail=null;melde("Freigegeben ✓ – geht beim nächsten Versand raus");
+  }
+  else if(a==="baubrief"){
+   const c=(e.kontakte||[])[b.dataset.k];
+   if(!c)return;
+   if(!briefOeffnen(e,c))return;
+   if(confirm("Brief an "+c.name+" als erstellt markieren?")){
+    const heute=new Date();const iso=`${heute.getFullYear()}-${zwei(heute.getMonth()+1)}-${zwei(heute.getDate())}`;
+    await bauAendern(e.id,x=>{x.status="brief";x.empfaenger=c.name;x.datum=iso},"Brief erstellt: "+c.name);
+    melde("Brief vermerkt ✓");
+   }
+  }
+  zeige();
+ }catch(err){melde("Fehler: "+err.message);b.disabled=false}
+}
+
 (async()=>{
+ modus=lies("modus")==="bau"?"bau":"verwaltungen";
  token=lies("gh_token");
  if(!token)return zeigeLogin();
- try{await laden();await vorschauLaden();zeige()}catch(e){zeigeLogin();melde("Bitte neu anmelden")}
+ try{await laden();await bauLaden();await vorschauLaden();zeige()}catch(e){zeigeLogin();melde("Bitte neu anmelden")}
 })();
 </script>
 </body>

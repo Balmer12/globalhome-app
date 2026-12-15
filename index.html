@@ -1,178 +1,116 @@
-<!DOCTYPE html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Global Home – Freigabe</title>
-<style>
-body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f7f2ee;color:#2b1a12}
-header{background:#523223;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}
-header h1{margin:0;font-size:18px}
-header small{opacity:.8}
-main{max-width:720px;margin:0 auto;padding:12px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
-.tabs button{border:1px solid #523223;background:#fff;color:#523223;border-radius:20px;padding:7px 12px;font-size:14px}
-.tabs button.on{background:#523223;color:#fff}
-.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.card h2{margin:0 0 4px;font-size:17px}
-.meta{font-size:13px;color:#6b5a50;margin-bottom:8px}
-.vorschau{background:#f7f2ee;border-radius:8px;padding:10px;font-size:14px;margin:8px 0}
-.sprachen{display:flex;gap:6px;margin-top:10px}
-.sprachen button{flex:1;padding:7px;border:1px solid #523223;background:#fff;color:#523223;border-radius:16px;font-size:13px}
-.sprachen button.on{background:#523223;color:#fff}
-.knoepfe{display:flex;gap:8px}
-.knoepfe button{flex:1;padding:12px;border:0;border-radius:8px;font-size:15px;font-weight:600}
-.hinweis button{padding:8px 12px;border:0;border-radius:8px;font-size:14px}
-.voll{width:100%;padding:10px;border:0;border-radius:8px;font-size:14px;font-weight:600;margin-bottom:8px}
-iframe.mail{width:100%;height:600px;border:1px solid #e0d4cb;border-radius:8px;background:#fff;margin-bottom:8px}
-.ok{background:#2e7d32;color:#fff}
-.edit,.grau{background:#e0d4cb;color:#523223}
-.nein{background:#c62828;color:#fff}
-input,select,textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbb9ad;border-radius:8px;font-size:15px;margin:4px 0 10px}
-label{font-size:13px;color:#6b5a50}
-.hinweis{text-align:center;color:#6b5a50;padding:24px 10px}
-.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:#efe6df;color:#523223;font-weight:normal}
-#meldung{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#523223;color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:10}
-</style>
-</head>
-<body>
-<header><h1>Global Home – Freigabe</h1><small>Verwaltungen anschreiben</small></header>
-<main id="app"></main>
-<div id="meldung"></div>
-<script>
-const REPO="Balmer12/globalhome-akquise", DATEI="verwaltungen.csv";
-const REGION={
- de:{biel:"in Biel und im Seeland",seeland:"in Biel und im Seeland",jura:"im Berner Jura",solothurn:"in Solothurn und Umgebung",bern:"in Bern und Umgebung"},
- fr:{biel:"à Bienne et dans le Seeland",seeland:"à Bienne et dans le Seeland",jura:"dans le Jura bernois",solothurn:"à Soleure et environs",bern:"à Berne et environs"}};
-const SPRACHNAME={de:"Deutsch",fr:"Französisch",beide:"Deutsch + Französisch"};
-const SPRACHKURZ={de:"DE",fr:"FR",beide:"DE + FR"};
-const NAMEN={bereit:"Zu prüfen",freigegeben:"Freigegeben",gesendet:"Gesendet",alle:"Alle"};
-const app=document.getElementById("app");
-const offen=new Set();
-let token="",kopf=[],zeilen=[],sha="",ansicht="bereit",bearbeite=null,VORSCHAU=null;
+import os, sys, time, datetime
+import verwaltung_mail
 
-function lies(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}
-function schreib(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
-function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function val(id){return document.getElementById(id).value.trim()}
-function melde(t){const m=document.getElementById("meldung");m.textContent=t;m.style.display="block";clearTimeout(melde.t);melde.t=setTimeout(()=>m.style.display="none",2500)}
-function b64zuText(b){const bin=atob(b.replace(/\n/g,""));const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new TextDecoder().decode(a)}
-function textZuB64(t){const a=new TextEncoder().encode(t);let s="";for(let i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)}
-function sprache(o){return ["de","fr","beide"].includes(o.sprache)?o.sprache:"de"}
-function gebiet(o){return REGION.de[o.gebiet]?o.gebiet:"biel"}
+DATEI = "verwaltungen.csv"
+PROTOKOLL = "gesendet_heute.txt"  # Notiz, an wen gesendet wurde (wird nicht gespeichert)
+MAX_PRO_TAG = 5
+PAUSE = 30                 # Sekunden zwischen zwei Mails
+KOPIE_AN_MICH = True       # Kopie jeder versendeten Mail an info@globalhome.ch
+NACHFASS_NACH_TAGEN = 14   # Nachfass-Mail so viele Tage nach der ersten Mail
 
-async function api(datei,methode,body){
- const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${datei}`,{method:methode,cache:"no-store",
-  headers:{"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json"},body:body?JSON.stringify(body):undefined});
- if(!r.ok){const e=new Error("Fehler "+r.status);e.status=r.status;throw e}
- return r.json();
-}
-async function laden(){
- const d=await api(DATEI,"GET");sha=d.sha;
- const z=b64zuText(d.content).split(/\r?\n/).filter(l=>l.trim()!=="");
- kopf=z[0].split(";");
- zeilen=z.slice(1).map(l=>{const t=l.split(";");const o={};kopf.forEach((k,i)=>o[k]=t[i]||"");return o});
-}
-async function vorschauLaden(){
- try{const d=await api("vorschau.json","GET");VORSCHAU=JSON.parse(b64zuText(d.content))}catch(e){VORSCHAU=null}
-}
-function alsText(){return [kopf.join(";"),...zeilen.map(o=>kopf.map(k=>String(o[k]||"").replace(/[;\r\n]/g," ")).join(";"))].join("\n")+"\n"}
-async function aendern(firma,fn,nachricht){
- for(let v=0;v<2;v++){
-  await laden();
-  const o=zeilen.find(x=>x.firma===firma);
-  if(!o)throw new Error("Firma nicht gefunden");
-  fn(o);
-  try{const d=await api(DATEI,"PUT",{message:nachricht,content:textZuB64(alsText()),sha});sha=d.content.sha;return}
-  catch(e){if(e.status!==409||v===1)throw e}
- }
-}
-function einsetzen(s,firma,g,maskieren){
- const m=maskieren?esc:(x=>x);
- return String(s).split("@@FIRMA@@").join(m(firma))
-  .split("@@REGION_DE@@").join(m(REGION.de[g]))
-  .split("@@REGION_FR@@").join(m(REGION.fr[g]));
-}
 
-function zeigeLogin(){
- app.innerHTML=`<div class="card"><h2>Anmelden</h2><p class="meta">Gib einmal deinen GitHub-Schlüssel ein (beginnt mit github_pat_). Er wird nur auf diesem Gerät gespeichert.</p>
- <input id="tok" type="password" placeholder="github_pat_..."><div class="knoepfe"><button class="ok" id="los">Anmelden</button></div></div>`;
- document.getElementById("los").onclick=async()=>{
-  token=val("tok");
-  try{await laden();schreib("gh_token",token);await vorschauLaden();zeige()}
-  catch(e){melde(e.status===401?"Schlüssel ungültig":"Fehler: "+e.message)}
- };
-}
-function karte(o,i){
- const sp=sprache(o), g=gebiet(o);
- if(bearbeite===o.firma)return `<div class="card"><h2>${esc(o.firma)}</h2>
-  <label>E-Mail</label><input id="f_email" value="${esc(o.email)}">
-  <label>Sprache</label><select id="f_sprache">${["de","fr","beide"].map(s=>`<option value="${s}"${sp===s?" selected":""}>${SPRACHNAME[s]}</option>`).join("")}</select>
-  <label>Gebiet</label><select id="f_gebiet">${["biel","seeland","bern","jura","solothurn"].map(x=>`<option${o.gebiet===x?" selected":""}>${x}</option>`).join("")}</select>
-  <label>Notiz</label><textarea id="f_notiz" rows="2">${esc(o.notiz)}</textarea>
-  <div class="knoepfe"><button class="ok" data-a="speichern" data-i="${i}">Speichern</button><button class="grau" data-a="abbrechen">Abbrechen</button></div></div>`;
- const vs=VORSCHAU&&VORSCHAU[sp];
- const betreff=vs?einsetzen(vs.betreff,o.firma,g,false):"Vorschau wird erstellt…";
- const offenBar=["bereit","freigegeben"].includes(o.status);
- let k=`<div class="card"><h2>${esc(o.firma)} <span class="badge">${esc(o.status)}</span></h2><div class="meta">${esc(o.ort)}${o.website?" · "+esc(o.website):""}${o.datum?" · gesendet am "+esc(o.datum):""}</div>`;
- if(o.email){
-  k+=`<div class="vorschau"><b>An:</b> ${esc(o.email)}<br><b>Sprache:</b> ${SPRACHNAME[sp]}<br><b>Betreff:</b> ${esc(betreff)}`;
-  if(offenBar)k+=`<div class="sprachen">${["de","fr","beide"].map(s=>`<button class="${s===sp?"on":""}" data-a="sprache" data-s="${s}" data-i="${i}">${SPRACHKURZ[s]}</button>`).join("")}</div>`;
-  k+=`</div>`;
-  if(vs){
-   const auf=offen.has(o.firma);
-   k+=`<button class="grau voll" data-a="ansehen" data-i="${i}">${auf?"Mail schliessen":"Mail ansehen"}</button>`;
-   if(auf){
-    const h=einsetzen(vs.html,o.firma,g,true);
-    k+=`<iframe class="mail" sandbox="allow-same-origin" srcdoc="${esc(h)}" onload="try{this.style.height=(this.contentDocument.documentElement.scrollHeight+10)+'px'}catch(e){}"></iframe>`;
-   }
-  }
- }
- if(o.notiz)k+=`<div class="meta">Notiz: ${esc(o.notiz)}</div>`;
- if(o.status==="bereit")k+=`<div class="knoepfe"><button class="ok" data-a="senden" data-i="${i}">Senden</button><button class="edit" data-a="edit" data-i="${i}">Bearbeiten</button><button class="nein" data-a="nein" data-i="${i}">Nein</button></div>`;
- else if(o.status==="freigegeben")k+=`<div class="knoepfe"><button class="grau" data-a="zurueck" data-i="${i}">Zurück zu «Zu prüfen»</button></div>`;
- else if(!["kunde","gesendet","nachgefasst"].includes(o.status))k+=`<div class="knoepfe"><button class="edit" data-a="edit" data-i="${i}">Bearbeiten</button></div>`;
- return k+`</div>`;
-}
-function zeige(){
- const zahl=s=>zeilen.filter(o=>o.status===s).length;
- let h=`<div class="tabs">`+Object.keys(NAMEN).map(k=>`<button data-tab="${k}" class="${k===ansicht?"on":""}">${NAMEN[k]}${k!=="alle"?" ("+zahl(k)+")":""}</button>`).join("")+`</div>`;
- const liste=zeilen.map((o,i)=>({o,i})).filter(x=>ansicht==="alle"||x.o.status===ansicht);
- if(!liste.length)h+=`<div class="hinweis">Nichts in dieser Liste.</div>`;
- for(const {o,i} of liste)h+=karte(o,i);
- h+=`<div class="hinweis"><button class="grau" data-a="neu">Neu laden</button> <button class="grau" data-a="ab">Abmelden</button></div>`;
- app.innerHTML=h;
-}
+def laden():
+    with open(DATEI, encoding="utf-8") as f:
+        zeilen = [z.rstrip("\r\n") for z in f if z.strip()]
+    kopf = zeilen[0].split(";")
+    daten = []
+    for z in zeilen[1:]:
+        teile = z.split(";")
+        daten.append({k: (teile[i] if i < len(teile) else "") for i, k in enumerate(kopf)})
+    if "datum" not in kopf:
+        kopf.append("datum")
+    return kopf, daten
 
-app.addEventListener("click",async e=>{
- const b=e.target.closest("button");if(!b||b.id==="los")return;
- if(b.dataset.tab){ansicht=b.dataset.tab;bearbeite=null;zeige();return}
- const a=b.dataset.a,o=zeilen[b.dataset.i];
- try{
-  if(a==="neu"){await laden();await vorschauLaden();melde("Aktualisiert")}
-  else if(a==="ab"){schreib("gh_token","");token="";zeigeLogin();return}
-  else if(a==="ansehen"){offen.has(o.firma)?offen.delete(o.firma):offen.add(o.firma)}
-  else if(a==="sprache"){if(b.dataset.s===sprache(o))return;b.disabled=true;await aendern(o.firma,x=>{x.sprache=b.dataset.s},"Sprache: "+o.firma);melde("Sprache: "+SPRACHNAME[b.dataset.s])}
-  else if(a==="edit"){bearbeite=o.firma}
-  else if(a==="abbrechen"){bearbeite=null}
-  else if(a==="senden"){b.disabled=true;await aendern(o.firma,x=>{x.status="freigegeben"},"Freigegeben: "+o.firma);melde("Freigegeben ✓")}
-  else if(a==="nein"){if(!confirm(o.firma+" nicht anschreiben?"))return;b.disabled=true;await aendern(o.firma,x=>{x.status="abgelehnt"},"Abgelehnt: "+o.firma);melde("Wird nicht angeschrieben")}
-  else if(a==="zurueck"){b.disabled=true;await aendern(o.firma,x=>{x.status="bereit"},"Zurück: "+o.firma);melde("Zurück in «Zu prüfen»")}
-  else if(a==="speichern"){
-   const v={email:val("f_email"),sprache:val("f_sprache"),gebiet:val("f_gebiet"),notiz:val("f_notiz")};
-   b.disabled=true;
-   await aendern(o.firma,x=>{Object.assign(x,v);if(v.email&&["neu","keine_mail"].includes(x.status))x.status="bereit"},"Bearbeitet: "+o.firma);
-   bearbeite=null;melde("Gespeichert ✓");
-  }
-  zeige();
- }catch(err){melde("Fehler: "+err.message);b.disabled=false}
-});
 
-(async()=>{
- token=lies("gh_token");
- if(!token)return zeigeLogin();
- try{await laden();await vorschauLaden();zeige()}catch(e){zeigeLogin();melde("Bitte neu anmelden")}
-})();
-</script>
-</body>
-</html>
+def speichern(kopf, daten):
+    with open(DATEI, "w", encoding="utf-8") as f:
+        f.write(";".join(kopf) + "\n")
+        for d in daten:
+            f.write(";".join(str(d.get(k, "")).replace(";", " ") for k in kopf) + "\n")
+
+
+def nachfass_faellig(d, heute):
+    if d.get("status") != "gesendet" or "@" not in d.get("email", ""):
+        return False
+    try:
+        gesendet_am = datetime.date.fromisoformat(d.get("datum", ""))
+    except ValueError:
+        return False
+    return (heute - gesendet_am).days >= NACHFASS_NACH_TAGEN
+
+
+def senden_alle():
+    kopf, daten = laden()
+    heute_d = datetime.date.today()
+    heute = heute_d.isoformat()
+    schon_heute = sum(1 for d in daten
+                      if d.get("status") in ("gesendet", "nachgefasst") and d.get("datum") == heute)
+    erlaubt = max(MAX_PRO_TAG - schon_heute, 0)
+
+    # zuerst fällige Nachfass-Mails, danach neue Mails
+    auftraege = [("nachfass", d) for d in daten if nachfass_faellig(d, heute_d)]
+    auftraege += [("erst", d) for d in daten
+                  if d.get("status") == "freigegeben" and "@" in d.get("email", "")]
+    auftraege = auftraege[:erlaubt]
+    print(f"Heute schon gesendet: {schon_heute} - jetzt senden: {len(auftraege)}")
+
+    fehler = 0
+    for nr, (art, d) in enumerate(auftraege):
+        sprache = d.get("sprache", "de")
+        if sprache not in ("de", "fr", "beide"):
+            sprache = "de"
+        gebiet = d.get("gebiet", "biel")
+        if art == "nachfass":
+            betreff, html, text = verwaltung_mail.nachfass_bauen(d["firma"], gebiet, sprache)
+        else:
+            betreff, html, text = verwaltung_mail.mail_bauen(d["firma"], gebiet, sprache)
+
+        if verwaltung_mail.senden(d["email"], betreff, html, text):
+            # sofort notieren, damit nie doppelt gesendet wird
+            with open(PROTOKOLL, "a", encoding="utf-8") as p:
+                p.write(f"{d['firma']}\t{heute}\t{art}\n")
+            d["status"] = "nachgefasst" if art == "nachfass" else "gesendet"
+            d["datum"] = heute
+            print("GESENDET:", "Nachfass" if art == "nachfass" else "Erste Mail", "-", d["firma"], d["email"], sprache)
+
+            if KOPIE_AN_MICH:
+                time.sleep(10)
+                kopie_betreff = f"[Kopie – gesendet an {d['firma']} <{d['email']}>] {betreff}"
+                if not verwaltung_mail.senden(verwaltung_mail.ABSENDER, kopie_betreff, html, text, versuche=1):
+                    print("Hinweis: Kopie an info@ konnte nicht gesendet werden (Mail an Firma ist aber raus).")
+        else:
+            fehler += 1
+            print("FEHLER:", d["firma"], d["email"])
+
+        if nr < len(auftraege) - 1:
+            time.sleep(PAUSE)
+
+    speichern(kopf, daten)
+    if fehler:
+        sys.exit(1)
+
+
+def markieren():
+    """Trägt 'gesendet' bzw. 'nachgefasst' in die neueste Version der Liste ein."""
+    if not os.path.exists(PROTOKOLL):
+        print("Nichts zu markieren.")
+        return
+    with open(PROTOKOLL, encoding="utf-8") as p:
+        eintraege = [z.rstrip("\r\n").split("\t") for z in p if z.strip()]
+    kopf, daten = laden()
+    for e in eintraege:
+        firma, datum = e[0], e[1]
+        art = e[2] if len(e) > 2 else "erst"
+        for d in daten:
+            if d.get("firma") == firma:
+                d["status"] = "nachgefasst" if art == "nachfass" else "gesendet"
+                d["datum"] = datum
+                print("Markiert:", firma, d["status"])
+    speichern(kopf, daten)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "markieren":
+        markieren()
+    else:
+        senden_alle()

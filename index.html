@@ -41,6 +41,7 @@ label{font-size:13px;color:#6b5a50}
 .kontakt{border:1px solid #e6dad1;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:14px}
 .kontakt .k-name{font-weight:600}
 .kontakt .k-knopf{margin-top:6px;padding:8px 10px;border:0;border-radius:8px;font-size:14px;font-weight:600}
+.k-link{display:inline-block;margin:6px 6px 0 0;padding:8px 10px;border-radius:8px;font-size:14px;font-weight:600;background:#e0d4cb;color:#523223;text-decoration:none}
 .frist-bald{color:#c62828;font-weight:600}
 .beschrieb{font-size:13px;color:#4a3a30;margin:6px 0}
 #meldung{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#523223;color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:10}
@@ -121,6 +122,12 @@ async function bauAendern(id,fn,nachricht){
   catch(err){if(err.status!==409||v===1)throw err}
  }
 }
+function sucheLink(name,adresse){
+ const ort=String(adresse||"").split(",").pop().trim();
+ const q=[name,ort,"kontakt e-mail"].filter(Boolean).join(" ");
+ return "https://www.google.com/search?q="+encodeURIComponent(q);
+}
+function mehrerePersonen(name){return /,|\bund\b|\bet\b|&/.test(String(name||""))}
 function bauGruppe(st){return ["gesendet","brief","erledigt"].includes(st)?"erledigt":st}
 function bauEinsetzen(s,e,maskieren){
  const m=maskieren?esc:(x=>x);
@@ -229,7 +236,7 @@ function briefOeffnen(e,k){
   gruss:"Avec nos meilleures salutations"
  }:{
   betreff:`Ihr Bauprojekt in ${esc(ort)}`,
-  anrede:`Guten Tag ${esc(k.name)}`,
+  anrede:mehrerePersonen(k.name)?"Guten Tag":`Guten Tag ${esc(k.name)}`,
   a1:`Wir haben gesehen, dass Sie in ${esc(ort)} ein Bauprojekt planen: <b>${esc(projekt)}</b>.`,
   a2:"Wir sind Global Home, ein Familienbetrieb aus Biel/Bienne für Maler- und Gipserarbeiten sowie Renovationen. Gerne offerieren wir Ihnen die Maler- und Gipserarbeiten für Ihr Projekt – unverbindlich und in der Regel innert 48 Stunden.",
   a3:"Rufen Sie uns einfach an unter 032 342 06 06 oder schreiben Sie an info@globalhome.ch.",
@@ -270,6 +277,7 @@ function bauKarte(e,i){
   const vs=VORSCHAU&&VORSCHAU["bau_"+sp];
   k+=`<div class="vorschau"><b>Mail an ${esc(e.empfaenger)}</b>
    <label>E-Mail-Adresse</label><input id="b_email" value="${esc(e.email)}" placeholder="z.B. info@firma.ch">
+   ${(()=>{const c=(e.kontakte||[]).find(x=>x.name===e.empfaenger)||{};return `<a class="k-link" style="margin:0 0 10px" href="${esc(sucheLink(e.empfaenger,c.adresse))}" target="_blank" rel="noopener">🔍 Mail-Adresse im Internet suchen</a>`})()}
    <label>Projekt (steht so in der Mail)</label><input id="b_projekt" value="${esc(e.projekt||e.titel)}">
    <label>Ort</label><input id="b_ort" value="${esc(ort)}">
    <label>Sprache</label><select id="b_sprache">${["de","fr","beide"].map(s=>`<option value="${s}"${sp===s?" selected":""}>${SPRACHNAME[s]}</option>`).join("")}</select>
@@ -287,7 +295,7 @@ function bauKarte(e,i){
  if(kontakte.length){
   k+=kontakte.map((c,ci)=>`<div class="kontakt"><div class="k-name">${esc(c.name)} <span class="badge">${c.typ==="firma"?"Firma":"Privat"}</span></div>
    <div class="meta" style="margin:2px 0 0">${esc(c.rolle)}${c.adresse?" · "+esc(c.adresse):""}</div>
-   ${c.typ==="firma"?(c.email?`<div class="meta" style="margin:2px 0 0">✉ ${esc(c.email)}${c.website?` · <a href="${esc(c.website)}" target="_blank" rel="noopener">Website</a>`:""}</div>`:`<div class="meta" style="margin:2px 0 0">Mail-Adresse nicht automatisch gefunden</div>`):""}
+   ${c.typ==="firma"?(c.email?`<div class="meta" style="margin:2px 0 0">✉ ${esc(c.email)}${c.website?` · <a href="${esc(c.website)}" target="_blank" rel="noopener">Website</a>`:""}</div>`:`<div class="meta" style="margin:2px 0 0">Mail-Adresse nicht automatisch gefunden</div><a class="k-link" href="${esc(sucheLink(c.name,c.adresse))}" target="_blank" rel="noopener">🔍 Im Internet suchen</a>`):""}
    ${["neu","gemerkt"].includes(e.status)?(c.typ==="firma"
      ?`<button class="k-knopf ok" data-a="baumail" data-i="${i}" data-k="${ci}">Mail an diese Firma</button>`
      :`<button class="k-knopf edit" data-a="baubrief" data-i="${i}" data-k="${ci}">Brief drucken</button>`):""}

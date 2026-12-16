@@ -36,7 +36,7 @@ label{font-size:13px;color:#6b5a50}
 .hinweis{text-align:center;color:#6b5a50;padding:24px 10px}
 .badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:#efe6df;color:#523223;font-weight:normal}
 .modus{display:flex;gap:0;margin:4px 0 6px;border:1px solid #523223;border-radius:10px;overflow:hidden}
-.modus button{flex:1;padding:10px;border:0;background:#fff;color:#523223;font-size:15px;font-weight:600}
+.modus button{flex:1;padding:10px 4px;border:0;background:#fff;color:#523223;font-size:15px;font-weight:600}
 .modus button.on{background:#523223;color:#fff}
 .kontakt{border:1px solid #e6dad1;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:14px}
 .kontakt .k-name{font-weight:600}
@@ -66,6 +66,10 @@ let token="",kopf=[],zeilen=[],sha="",ansicht="bereit",bearbeite=null,VORSCHAU=n
 const BAU_DATEI="baugesuche.json";
 const BAU_NAMEN={neu:"Neu",gemerkt:"Gemerkt",freigegeben:"Freigegeben",erledigt:"Erledigt",alle:"Alle"};
 let modus="verwaltungen",bau=[],shaBau="",bauAnsicht="neu",bauMail=null;
+const NF_DATEI="neufirmen.json";
+const NF_NAMEN={neu:"Neu",freigegeben:"Freigegeben",gesendet:"Gesendet",nein:"Weggelegt",alle:"Alle"};
+const NF_ART={lokal:"Laden / Lokal",bau:"Architekt / Bau",verwaltung:"Immobilien / Verwaltung"};
+let nf=[],shaNf="",nfAnsicht="neu";
 
 function lies(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}
 function schreib(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
@@ -122,6 +126,86 @@ async function bauAendern(id,fn,nachricht){
   catch(err){if(err.status!==409||v===1)throw err}
  }
 }
+async function nfLaden(){
+ try{const d=await api(NF_DATEI,"GET");shaNf=d.sha;nf=JSON.parse(b64zuText(d.content)||"[]")}
+ catch(e){if(e.status===404){nf=[];shaNf=""}else throw e}
+}
+async function nfAendern(id,fn,nachricht){
+ for(let v=0;v<2;v++){
+  await nfLaden();
+  const e=nf.find(x=>x.id===id);
+  if(!e)throw new Error("Firma nicht gefunden");
+  fn(e);
+  const body={message:nachricht,content:textZuB64(JSON.stringify(nf,null,1)+"\n")};
+  if(shaNf)body.sha=shaNf;
+  try{const d=await api(NF_DATEI,"PUT",body);shaNf=d.content.sha;return}
+  catch(err){if(err.status!==409||v===1)throw err}
+ }
+}
+function nfEinsetzen(s,e,maskieren){
+ const m=maskieren?esc:(x=>x);
+ return String(s).split("@@FIRMA@@").join(m(e.firma||"")).split("@@ORT@@").join(m(e.ort||""));
+}
+function nfVorlage(e){
+ if(!VORSCHAU)return null;
+ const sp=["de","fr","beide"].includes(e.sprache)?e.sprache:"de";
+ return VORSCHAU["nf_"+(["bau","verwaltung"].includes(e.art)?e.art:"lokal")+"_"+sp];
+}
+function nfKarte(e,i){
+ const sp=["de","fr","beide"].includes(e.sprache)?e.sprache:"de";
+ const adresse=[e.strasse,[e.plz,e.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+ let k=`<div class="card"><h2>${esc(e.firma)} <span class="badge">${esc(NF_ART[e.art]||e.art)}</span></h2>
+  <div class="meta">${esc(adresse)} · gegründet (publiziert) ${datumCH(e.publiziert)}</div>`;
+ if(e.zweck)k+=`<div class="beschrieb">${esc(e.zweck)}</div>`;
+ const vs=nfVorlage(e);
+ if(e.status==="neu"){
+  k+=`<div class="vorschau"><label>E-Mail-Adresse</label><input id="nf_email_${i}" value="${esc(e.email)}" placeholder="z.B. info@firma.ch">
+   ${e.website?`<a class="k-link" style="margin:0 6px 10px 0" href="${esc(e.website)}" target="_blank" rel="noopener">Website</a>`:""}<a class="k-link" style="margin:0 0 10px" href="${esc(sucheLink(e.firma,adresse))}" target="_blank" rel="noopener">🔍 Mail-Adresse im Internet suchen</a>
+   ${vs?`<div><b>Betreff:</b> ${esc(nfEinsetzen(vs.betreff,e,false))}</div>`:""}
+   <div class="sprachen">${["de","fr","beide"].map(s=>`<button class="${s===sp?"on":""}" data-a="nfsprache" data-s="${s}" data-i="${i}">${SPRACHKURZ[s]}</button>`).join("")}</div></div>`;
+ }else if(e.email){
+  k+=`<div class="vorschau"><b>An:</b> ${esc(e.email)}<br><b>Sprache:</b> ${SPRACHNAME[sp]}${vs?`<br><b>Betreff:</b> ${esc(nfEinsetzen(vs.betreff,e,false))}`:""}</div>`;
+ }
+ if(vs){
+  const key="nf|"+e.id;
+  k+=`<button class="grau voll" data-a="nfansehen" data-i="${i}">${offen.has(key)?"Mail schliessen":"Mail ansehen"}</button>`;
+  if(offen.has(key))k+=`<iframe class="mail" sandbox="allow-same-origin" srcdoc="${esc(nfEinsetzen(vs.html,e,true))}" onload="try{this.style.height=(this.contentDocument.documentElement.scrollHeight+10)+'px'}catch(e){}"></iframe>`;
+ }
+ if(e.status==="freigegeben")k+=`<div class="info">Mail geht beim nächsten Versand raus (Mo–Fr 8:37)</div>`;
+ if(e.status==="gesendet")k+=`<div class="info">Mail gesendet am <b>${datumCH(e.datum)}</b></div>`;
+ if(e.notiz)k+=`<div class="meta">Notiz: ${esc(e.notiz)}</div>`;
+
+ if(e.status==="neu")k+=`<div class="knoepfe"><button class="ok" data-a="nfsenden" data-i="${i}">Senden</button><button class="nein" data-a="nfnein" data-i="${i}">Nein</button></div>`;
+ else if(e.status==="freigegeben")k+=`<div class="knoepfe"><button class="grau" data-a="nfzurueck" data-i="${i}">Nicht senden (zurück)</button></div>`;
+ else if(e.status==="nein")k+=`<div class="knoepfe"><button class="grau" data-a="nfzurueck" data-i="${i}">Doch anschauen (zurück zu «Neu»)</button></div>`;
+ return k+`</div>`;
+}
+function zeigeNf(){
+ const zahl=g=>nf.filter(e=>e.status===g).length;
+ let h=`<div class="tabs">`+Object.keys(NF_NAMEN).map(k=>`<button data-nftab="${k}" class="${k===nfAnsicht?"on":""}">${NF_NAMEN[k]}${k!=="alle"?" ("+zahl(k)+")":""}</button>`).join("")+`</div>`;
+ const liste=nf.map((e,i)=>({e,i})).filter(x=>nfAnsicht==="alle"||x.e.status===nfAnsicht);
+ if(!nf.length)h+=`<div class="hinweis">Noch keine neuen Firmen. Sie kommen ab dem nächsten Radar-Lauf (Mo–Fr ca. 6:47).</div>`;
+ else if(!liste.length)h+=`<div class="hinweis">Nichts in dieser Liste.</div>`;
+ for(const {e,i} of liste)h+=nfKarte(e,i);
+ return h;
+}
+async function nfKlick(b){
+ const a=b.dataset.a,e=nf[b.dataset.i];
+ try{
+  if(a==="nfansehen"){const key="nf|"+e.id;offen.has(key)?offen.delete(key):offen.add(key)}
+  else if(a==="nfsprache"){if(b.dataset.s===e.sprache)return;b.disabled=true;await nfAendern(e.id,x=>{x.sprache=b.dataset.s},"Sprache: "+e.firma);melde("Sprache: "+SPRACHNAME[b.dataset.s])}
+  else if(a==="nfsenden"){
+   const email=val("nf_email_"+b.dataset.i);
+   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){melde("Bitte zuerst eine gültige E-Mail-Adresse eingeben");return}
+   b.disabled=true;
+   await nfAendern(e.id,x=>{x.email=email;x.status="freigegeben"},"Neue Firma freigegeben: "+e.firma);
+   melde("Freigegeben ✓ – geht beim nächsten Versand raus");
+  }
+  else if(a==="nfnein"){b.disabled=true;await nfAendern(e.id,x=>{x.status="nein"},"Neue Firma: nein");melde("Weggelegt")}
+  else if(a==="nfzurueck"){b.disabled=true;await nfAendern(e.id,x=>{x.status="neu"},"Neue Firma: zurück");melde("Zurück bei «Neu»")}
+  zeige();
+ }catch(err){melde("Fehler: "+err.message);b.disabled=false}
+}
 function sucheLink(name,adresse){
  const ort=String(adresse||"").split(",").pop().trim();
  const q=[name,ort,"kontakt e-mail"].filter(Boolean).join(" ");
@@ -155,7 +239,7 @@ function zeigeLogin(){
  <input id="tok" type="password" placeholder="github_pat_..."><div class="knoepfe"><button class="ok" id="los">Anmelden</button></div></div>`;
  document.getElementById("los").onclick=async()=>{
   token=val("tok");
-  try{await laden();schreib("gh_token",token);await bauLaden();await vorschauLaden();zeige()}
+  try{await laden();schreib("gh_token",token);await bauLaden();await nfLaden();await vorschauLaden();zeige()}
   catch(e){melde(e.status===401?"Schlüssel ungültig":"Fehler: "+e.message)}
  };
 }
@@ -324,12 +408,11 @@ function zeigeBau(){
  return h;
 }
 function zeige(){
- document.getElementById("untertitel").textContent=modus==="bau"?"Baugesuche bearbeiten":"Verwaltungen anschreiben";
- const umschalter=`<div class="modus"><button data-modus="verwaltungen" class="${modus==="verwaltungen"?"on":""}">Verwaltungen</button><button data-modus="bau" class="${modus==="bau"?"on":""}">Baugesuche</button></div>`;
- if(modus==="bau"){
-  app.innerHTML=umschalter+zeigeBau()+`<div class="hinweis"><button class="grau" data-a="neu">Neu laden</button> <button class="grau" data-a="ab">Abmelden</button></div>`;
-  return;
- }
+ document.getElementById("untertitel").textContent=modus==="bau"?"Baugesuche bearbeiten":modus==="nf"?"Neue Firmen anschreiben":"Verwaltungen anschreiben";
+ const umschalter=`<div class="modus"><button data-modus="verwaltungen" class="${modus==="verwaltungen"?"on":""}">Verwaltungen</button><button data-modus="bau" class="${modus==="bau"?"on":""}">Baugesuche</button><button data-modus="nf" class="${modus==="nf"?"on":""}">Neue Firmen</button></div>`;
+ const fuss=`<div class="hinweis"><button class="grau" data-a="neu">Neu laden</button> <button class="grau" data-a="ab">Abmelden</button></div>`;
+ if(modus==="bau"){app.innerHTML=umschalter+zeigeBau()+fuss;return}
+ if(modus==="nf"){app.innerHTML=umschalter+zeigeNf()+fuss;return}
  zeigeVerwaltungen(umschalter);
 }
 function zeigeVerwaltungen(umschalter){
@@ -347,10 +430,12 @@ app.addEventListener("click",async e=>{
  if(b.dataset.modus){modus=b.dataset.modus;schreib("modus",modus);bauMail=null;bearbeite=null;zeige();return}
  if(b.dataset.tab){ansicht=b.dataset.tab;bearbeite=null;zeige();return}
  if(b.dataset.bautab){bauAnsicht=b.dataset.bautab;bauMail=null;zeige();return}
+ if(b.dataset.nftab){nfAnsicht=b.dataset.nftab;zeige();return}
+ if(b.dataset.a&&b.dataset.a.startsWith("nf")){await nfKlick(b);return}
  if(b.dataset.a&&b.dataset.a.startsWith("bau")){await bauKlick(b);return}
  const a=b.dataset.a,o=zeilen[b.dataset.i];
  try{
-  if(a==="neu"){await laden();await bauLaden();await vorschauLaden();melde("Aktualisiert")}
+  if(a==="neu"){await laden();await bauLaden();await nfLaden();await vorschauLaden();melde("Aktualisiert")}
   else if(a==="ab"){schreib("gh_token","");token="";zeigeLogin();return}
   else if(a==="ansehen"){const key=o.firma+"|"+b.dataset.art;offen.has(key)?offen.delete(key):offen.add(key)}
   else if(a==="sprache"){if(b.dataset.s===sprache(o))return;b.disabled=true;await aendern(o.firma,x=>{x.sprache=b.dataset.s},"Sprache: "+o.firma);melde("Sprache: "+SPRACHNAME[b.dataset.s])}
@@ -410,10 +495,10 @@ async function bauKlick(b){
 }
 
 (async()=>{
- modus=lies("modus")==="bau"?"bau":"verwaltungen";
+ modus=["bau","nf"].includes(lies("modus"))?lies("modus"):"verwaltungen";
  token=lies("gh_token");
  if(!token)return zeigeLogin();
- try{await laden();await bauLaden();await vorschauLaden();zeige()}catch(e){zeigeLogin();melde("Bitte neu anmelden")}
+ try{await laden();await bauLaden();await nfLaden();await vorschauLaden();zeige()}catch(e){zeigeLogin();melde("Bitte neu anmelden")}
 })();
 </script>
 </body>

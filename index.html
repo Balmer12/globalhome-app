@@ -2,93 +2,174 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Global Home – Freigabe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#523223">
+<title>Global Home – Akquise</title>
 <style>
-body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f7f2ee;color:#2b1a12}
-header{background:#523223;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}
-header h1{margin:0;font-size:18px}
-header small{opacity:.8}
-main{max-width:720px;margin:0 auto;padding:12px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
-.tabs button{border:1px solid #523223;background:#fff;color:#523223;border-radius:20px;padding:7px 12px;font-size:14px}
-.tabs button.on{background:#523223;color:#fff}
-.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.card h2{margin:0 0 4px;font-size:17px}
-.meta{font-size:13px;color:#6b5a50;margin-bottom:8px}
-.vorschau{background:#f7f2ee;border-radius:8px;padding:10px;font-size:14px;margin:8px 0}
-.sprachen{display:flex;gap:6px;margin-top:10px}
-.sprachen button{flex:1;padding:7px;border:1px solid #523223;background:#fff;color:#523223;border-radius:16px;font-size:13px}
-.sprachen button.on{background:#523223;color:#fff}
-.knoepfe{display:flex;gap:8px}
-.knoepfe button{flex:1;padding:12px;border:0;border-radius:8px;font-size:15px;font-weight:600}
-.ansichten{display:flex;gap:8px}
-.ansichten button{flex:1}
-.hinweis button{padding:8px 12px;border:0;border-radius:8px;font-size:14px}
-.voll{width:100%;padding:10px;border:0;border-radius:8px;font-size:14px;font-weight:600;margin-bottom:8px}
-iframe.mail{width:100%;height:600px;border:1px solid #e0d4cb;border-radius:8px;background:#fff;margin-bottom:8px}
-.ok{background:#2e7d32;color:#fff}
-.edit,.grau{background:#e0d4cb;color:#523223}
-.nein{background:#c62828;color:#fff}
-.info{font-size:13px;color:#523223;background:#efe6df;border-radius:8px;padding:8px 10px;margin:8px 0}
-input,select,textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbb9ad;border-radius:8px;font-size:15px;margin:4px 0 10px}
-label{font-size:13px;color:#6b5a50}
-.hinweis{text-align:center;color:#6b5a50;padding:24px 10px}
-.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:#efe6df;color:#523223;font-weight:normal}
-.modus{display:flex;gap:0;margin:4px 0 6px;border:1px solid #523223;border-radius:10px;overflow:hidden}
-.modus{flex-wrap:wrap}
-.modus button{flex:1 1 22%;padding:10px 4px;border:0;background:#fff;color:#523223;font-size:14px;font-weight:600}
-.modus button.on{background:#523223;color:#fff}
-.kontakt{border:1px solid #e6dad1;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:14px}
-.kontakt .k-name{font-weight:600}
-.kontakt .k-knopf{margin-top:6px;padding:8px 10px;border:0;border-radius:8px;font-size:14px;font-weight:600}
-.k-link{display:inline-block;margin:6px 6px 0 0;padding:8px 10px;border-radius:8px;font-size:14px;font-weight:600;background:#e0d4cb;color:#523223;text-decoration:none}
-.frist-bald{color:#c62828;font-weight:600}
-.beschrieb{font-size:13px;color:#4a3a30;margin:6px 0}
-#meldung{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#523223;color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:10}
+:root{--braun:#523223;--braun2:#6e4632;--beige:#f6f1ec;--beige2:#efe6df;--linie:#e6dad1;--text:#2b1a12;--grau:#7a6a60;--gruen:#2e7d32;--rot:#c62828;--gelb:#fff4d6}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--beige);color:var(--text);-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer}
+header{background:var(--braun);color:#fff;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px}
+header img{height:30px;background:#fff;border-radius:6px;padding:3px 6px}
+header .titel{flex:1;min-width:0}
+header .titel b{display:block;font-size:16px}
+header .titel small{font-size:12px;opacity:.8}
+header .rund{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:18px}
+main{max-width:720px;margin:0 auto;padding:12px 12px calc(96px + env(safe-area-inset-bottom))}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--linie);display:flex;justify-content:center;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav .innen{display:flex;width:100%;max-width:720px}
+nav button{flex:1;border:0;background:none;padding:8px 2px 7px;color:var(--grau);font-size:11px;position:relative}
+nav button .sym{display:block;font-size:20px;line-height:24px}
+nav button.on{color:var(--braun);font-weight:700}
+nav button.on .sym{transform:scale(1.1)}
+nav .zahl{position:absolute;top:3px;left:calc(50% + 6px);background:var(--rot);color:#fff;border-radius:9px;font-size:10px;min-width:18px;padding:1px 5px;font-weight:700}
+.leiste{position:sticky;top:calc(62px + env(safe-area-inset-top));z-index:10;background:var(--beige);padding:6px 0 8px;margin:-6px 0 4px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--linie);background:#fff;color:var(--braun);border-radius:18px;padding:7px 12px;font-size:13px;white-space:nowrap}
+.chip.on{background:var(--braun);border-color:var(--braun);color:#fff}
+.chip.klein{padding:5px 10px;font-size:12px}
+.suche{display:flex;gap:8px;margin-top:8px}
+.suche input{flex:1;border:1px solid var(--linie);border-radius:12px;padding:10px 12px;font-size:15px;background:#fff}
+.karte{background:#fff;border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(60,30,10,.06)}
+.kopf{display:flex;gap:10px;align-items:flex-start}
+.kopf .wer{flex:1;min-width:0}
+.kopf h3{margin:0;font-size:16px;line-height:1.3}
+.unter{font-size:12.5px;color:var(--grau);margin-top:2px;line-height:1.4}
+.pille{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;background:var(--beige2);color:var(--braun);white-space:nowrap;vertical-align:1px}
+.pille.gruen{background:#e6f2e3;color:#27500a}.pille.rot{background:#fbe5e5;color:#8a1f1f}.pille.gelb{background:var(--gelb);color:#6b4b00}
+.auf{border:0;background:var(--beige2);color:var(--braun);border-radius:10px;width:34px;height:34px;font-size:15px;flex:0 0 auto}
+.mail{font-size:13.5px;margin:8px 0 0;color:var(--text);word-break:break-all}
+.mail.leer{color:var(--rot)}
+.text{font-size:13px;color:#4a3a30;margin:8px 0 0;line-height:1.45}
+.kurz{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.info{font-size:12.5px;color:var(--braun);background:var(--beige2);border-radius:10px;padding:7px 10px;margin-top:8px}
+.info.gruen{background:#e6f2e3;color:#27500a}
+.knoepfe{display:flex;gap:8px;margin-top:12px}
+.k{border:0;border-radius:12px;padding:11px 12px;font-size:15px;font-weight:600;background:var(--beige2);color:var(--braun)}
+.k.haupt{flex:1;background:var(--gruen);color:#fff}
+.k.breit{flex:1}
+.k.rot{color:var(--rot)}
+.k.rotvoll{flex:1;background:var(--rot);color:#fff}
+.k.sym{width:46px;padding:11px 0;font-size:17px}
+.k:active{transform:scale(.97)}
+.details{border-top:1px solid var(--linie);margin-top:12px;padding-top:12px}
+label{display:block;font-size:12px;color:var(--grau);margin:8px 0 4px}
+input,select,textarea{width:100%;border:1px solid var(--linie);border-radius:10px;padding:10px;font-size:15px;background:#fff;font-family:inherit;color:var(--text)}
+.sprachen{display:flex;gap:6px}
+.sprachen button{flex:1;border:1px solid var(--linie);background:#fff;color:var(--braun);border-radius:10px;padding:8px;font-size:13px}
+.sprachen button.on{background:var(--braun);border-color:var(--braun);color:#fff}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.links a{font-size:13px;color:var(--braun);background:var(--beige2);border-radius:10px;padding:8px 10px;text-decoration:none;font-weight:600}
+.kontakt{border:1px solid var(--linie);border-radius:12px;padding:10px;margin-top:8px}
+.kontakt b{font-size:14px}
+.kontakt .knoepfe{margin-top:8px}
+.kontakt .k{padding:8px 10px;font-size:13.5px}
+.frist{color:var(--rot);font-weight:700}
+.leer-hinweis{text-align:center;color:var(--grau);padding:40px 20px;font-size:14px}
+.leer-hinweis .gross{font-size:34px;display:block;margin-bottom:8px}
+.gruss{font-size:20px;font-weight:700;margin:6px 2px 2px}
+.gruss-unter{font-size:13px;color:var(--grau);margin:0 2px 14px}
+.raster{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kachel{background:#fff;border:0;border-radius:16px;padding:14px;text-align:left;box-shadow:0 1px 2px rgba(60,30,10,.06);color:var(--text)}
+.kachel .sym{font-size:22px}
+.kachel .z{font-size:28px;font-weight:700;color:var(--braun);margin-top:4px}
+.kachel .n{font-size:13px;color:var(--grau)}
+.band{display:flex;gap:10px;align-items:center;background:#fff;border-radius:16px;padding:14px;margin-top:10px;box-shadow:0 1px 2px rgba(60,30,10,.06);border:0;width:100%;text-align:left;color:var(--text);font-size:14px}
+.band .sym{font-size:22px}
+.band.gruen{background:#e6f2e3}
+.band.gelb{background:var(--gelb)}
+.abschnitt{font-size:12px;color:var(--grau);text-transform:uppercase;letter-spacing:.5px;margin:18px 2px 8px}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2b1a12;color:#fff;padding:10px 12px 10px 16px;border-radius:14px;display:none;z-index:40;align-items:center;gap:12px;font-size:14px;max-width:92vw;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#toast button{background:none;border:0;color:#ffcf8a;font-weight:700;font-size:14px;padding:4px 6px}
+.schicht{position:fixed;inset:0;background:rgba(30,15,5,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.blatt{background:#fff;width:100%;max-width:720px;height:92vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.blatt .bkopf{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--linie)}
+.blatt .bkopf div{flex:1;font-size:13px;color:var(--grau);min-width:0}
+.blatt .bkopf b{display:block;color:var(--text);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blatt iframe{flex:1;border:0;width:100%}
+.login{max-width:420px;margin:40px auto}
 </style>
 </head>
 <body>
-<header><h1>Global Home – Freigabe</h1><small id="untertitel">Verwaltungen anschreiben</small></header>
+<header>
+ <img id="logo" alt="Global Home" style="display:none">
+ <div class="titel"><b id="kopftitel">Global Home</b><small id="kopfunter">Akquise</small></div>
+ <button class="rund" id="neuladen" aria-label="Neu laden">⟳</button>
+</header>
 <main id="app"></main>
-<div id="meldung"></div>
+<nav id="nav" style="display:none"><div class="innen" id="navinnen"></div></nav>
+<div id="toast"><span id="toasttext"></span><button id="toastknopf" style="display:none">Rückgängig</button></div>
+<div id="schicht"></div>
 <script>
 const REPO="Balmer12/globalhome-akquise", DATEI="verwaltungen.csv";
 const NACHFASS_TAGE=14;
 const REGION={
  de:{biel:"in Biel und im Seeland",seeland:"in Biel und im Seeland",jura:"im Berner Jura",solothurn:"in Solothurn und Umgebung",bern:"in Bern und Umgebung"},
  fr:{biel:"à Bienne et dans le Seeland",seeland:"à Bienne et dans le Seeland",jura:"dans le Jura bernois",solothurn:"à Soleure et environs",bern:"à Berne et environs"}};
+const GEBIETE=["biel","seeland","bern","jura","solothurn"];
 const SPRACHNAME={de:"Deutsch",fr:"Französisch",beide:"Deutsch + Französisch"};
 const SPRACHKURZ={de:"DE",fr:"FR",beide:"DE + FR"};
-const NAMEN={bereit:"Zu prüfen",freigegeben:"Freigegeben",gesendet:"Gesendet",nachgefasst:"Nachgefasst",antwort:"Antworten",alle:"Alle"};
-const app=document.getElementById("app");
-const offen=new Set();
-let token="",kopf=[],zeilen=[],sha="",ansicht="bereit",bearbeite=null,VORSCHAU=null;
-const BAU_DATEI="baugesuche.json";
-const BAU_NAMEN={neu:"Neu",gemerkt:"Gemerkt",freigegeben:"Freigegeben",erledigt:"Erledigt",alle:"Alle"};
-let modus="verwaltungen",bau=[],shaBau="",bauAnsicht="neu",bauMail=null;
-const NF_DATEI="neufirmen.json";
-const NF_NAMEN={neu:"Neu",freigegeben:"Freigegeben",gesendet:"Gesendet",nein:"Weggelegt",alle:"Alle"};
-const NF_ART={lokal:"Laden / Lokal",bau:"Architekt / Bau",verwaltung:"Immobilien / Verwaltung"};
-let nf=[],shaNf="",nfAnsicht="neu";
-const P_DATEI="partner.json";
-const P_NAMEN={neu:"Zu prüfen",freigegeben:"Freigegeben",gesendet:"Gesendet",nachgefasst:"Nachgefasst",antwort:"Antworten",alle:"Alle"};
+const BEREICHE={
+ start:{name:"Übersicht",sym:"⌂"},
+ verwaltungen:{name:"Verwaltung",sym:"🏢",titel:"Verwaltungen"},
+ bau:{name:"Baugesuche",sym:"🏗",titel:"Baugesuche"},
+ nf:{name:"Neue Firmen",sym:"✨",titel:"Neue Firmen"},
+ partner:{name:"Partner",sym:"🤝",titel:"Partner"}};
+const TABS={
+ verwaltungen:{bereit:"Zu prüfen",freigegeben:"Freigegeben",gesendet:"Gesendet",nachgefasst:"Nachgefasst",antwort:"Antworten",ohne:"Ohne Mail",alle:"Alle"},
+ bau:{neu:"Neu",gemerkt:"Gemerkt",freigegeben:"Freigegeben",erledigt:"Erledigt",alle:"Alle"},
+ nf:{neu:"Neu",freigegeben:"Freigegeben",gesendet:"Gesendet",nein:"Weggelegt",alle:"Alle"},
+ partner:{neu:"Zu prüfen",freigegeben:"Freigegeben",gesendet:"Gesendet",nachgefasst:"Nachgefasst",antwort:"Antworten",nein:"Weggelegt",alle:"Alle"}};
+const NF_ART={lokal:"Laden / Lokal",bau:"Architekt / Bau",verwaltung:"Immobilien"};
 const P_ART={architekt:"Architekt / Planer",gu:"Generalunternehmer",schreiner:"Schreinerei",bau:"Bau / Handwerk",andere:"Andere Firma"};
-let partner=[],shaP="",pAnsicht="neu",pNeu=false;
+const STATUS_NAME={bereit:"zu prüfen",neu:"neu",keine_mail:"ohne Mail",freigegeben:"freigegeben",gesendet:"gesendet",nachgefasst:"nachgefasst",antwort:"Antwort",stop:"STOP",kunde:"Kunde",abgelehnt:"abgelehnt",gesperrt:"gesperrt",nein:"weggelegt",gemerkt:"gemerkt",brief:"Brief",erledigt:"erledigt"};
+const BAU_DATEI="baugesuche.json", NF_DATEI="neufirmen.json", P_DATEI="partner.json";
+
+const app=document.getElementById("app");
+let token="",kopf=[],zeilen=[],sha="",VORSCHAU=null;
+let bau=[],shaBau="",nf=[],shaNf="",partner=[],shaP="";
+let modus="start",suche="",artFilter="",bauMail=null,pNeu=false;
+const ansicht={verwaltungen:"bereit",bau:"neu",nf:"neu",partner:"neu"};
+const offen=new Set();
+let rueck=null;
 
 function lies(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}
 function schreib(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
-function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function val(id){return document.getElementById(id).value.trim()}
-function melde(t){const m=document.getElementById("meldung");m.textContent=t;m.style.display="block";clearTimeout(melde.t);melde.t=setTimeout(()=>m.style.display="none",2500)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function wert(id){const el=document.getElementById(id);return el?el.value.trim():null}
 function b64zuText(b){const bin=atob(b.replace(/\n/g,""));const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new TextDecoder().decode(a)}
 function textZuB64(t){const a=new TextEncoder().encode(t);let s="";for(let i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)}
 function sprache(o){return ["de","fr","beide"].includes(o.sprache)?o.sprache:"de"}
 function gebiet(o){return REGION.de[o.gebiet]?o.gebiet:"biel"}
 function zwei(n){return String(n).padStart(2,"0")}
-function datumCH(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||""))return s||"";const [y,m,d]=s.split("-");return `${d}.${m}.${y}`}
+function heuteIso(){const h=new Date();return `${h.getFullYear()}-${zwei(h.getMonth()+1)}-${zwei(h.getDate())}`}
+function datumCH(s){if(!/^\d{4}-\d{2}-\d{2}/.test(s||""))return s||"";const [y,m,d]=s.slice(0,10).split("-");return `${d}.${m}.${y}`}
 function plusTage(s,n){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||""))return "";const [y,m,d]=s.split("-").map(Number);const t=new Date(y,m-1,d+n);return `${zwei(t.getDate())}.${zwei(t.getMonth()+1)}.${t.getFullYear()}`}
+function gueltig(m){return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m||"")}
+function adresseVon(e){return [e.strasse,[e.plz,e.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ")}
+function sucheLink(name,adresse){const ort=String(adresse||"").split(",").pop().trim();return "https://www.google.com/search?q="+encodeURIComponent([name,ort,"kontakt e-mail"].filter(Boolean).join(" "))}
+function webLink(w){return /^https?:/.test(w)?w:"https://"+w}
+function fristBald(f){if(!/^\d{4}-\d{2}-\d{2}$/.test(f||""))return false;const [y,m,d]=f.split("-").map(Number);const t=new Date(y,m-1,d);const h=new Date();h.setHours(0,0,0,0);const tage=(t-h)/864e5;return tage>=0&&tage<=7}
+function mehrerePersonen(name){return /,|\bund\b|\bet\b|&/.test(String(name||""))}
+function naechsterVersand(){
+ const n=new Date();let t=new Date(n);const vorbei=n.getHours()>8||(n.getHours()===8&&n.getMinutes()>=37);
+ if(vorbei)t.setDate(t.getDate()+1);
+ while(t.getDay()===0||t.getDay()===6)t.setDate(t.getDate()+1);
+ const tage=Math.round((new Date(t.toDateString())-new Date(n.toDateString()))/864e5);
+ const tag=tage===0?"heute":tage===1?"morgen":["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][t.getDay()];
+ return tag+" um 8:37";
+}
 
+let toastZeit;
+function melde(text,mitRueck){
+ const t=document.getElementById("toast");document.getElementById("toasttext").textContent=text;
+ document.getElementById("toastknopf").style.display=mitRueck?"inline":"none";
+ t.style.display="flex";clearTimeout(toastZeit);toastZeit=setTimeout(()=>{t.style.display="none";rueck=null},mitRueck?6000:2500);
+}
+
+/* ---------- GitHub ---------- */
 async function api(datei,methode,body){
  const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${datei}`,{method:methode,cache:"no-store",
   headers:{"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json"},body:body?JSON.stringify(body):undefined});
@@ -101,539 +182,430 @@ async function laden(){
  kopf=z[0].split(";");
  zeilen=z.slice(1).map(l=>{const t=l.split(";");const o={};kopf.forEach((k,i)=>o[k]=t[i]||"");return o});
 }
+function alsText(){return [kopf.join(";"),...zeilen.map(o=>kopf.map(k=>String(o[k]||"").replace(/[;\r\n]/g," ")).join(";"))].join("\n")+"\n"}
+async function jsonLaden(datei){
+ try{const d=await api(datei,"GET");return {sha:d.sha,liste:JSON.parse(b64zuText(d.content)||"[]")}}
+ catch(e){if(e.status===404)return {sha:"",liste:[]};throw e}
+}
+async function bauLaden(){const r=await jsonLaden(BAU_DATEI);bau=r.liste;shaBau=r.sha}
+async function nfLaden(){const r=await jsonLaden(NF_DATEI);nf=r.liste;shaNf=r.sha}
+async function pLaden(){const r=await jsonLaden(P_DATEI);partner=r.liste;shaP=r.sha}
 async function vorschauLaden(){
  try{const d=await api("vorschau.json","GET");VORSCHAU=JSON.parse(b64zuText(d.content))}catch(e){VORSCHAU=null}
+ const roh=VORSCHAU&&VORSCHAU.de?VORSCHAU.de.html:"";const t=roh.match(/data:image\/png;base64,[A-Za-z0-9+\/=]+/);
+ if(t){const img=document.getElementById("logo");img.src=t[0];img.style.display="block"}
 }
-function alsText(){return [kopf.join(";"),...zeilen.map(o=>kopf.map(k=>String(o[k]||"").replace(/[;\r\n]/g," ")).join(";"))].join("\n")+"\n"}
-async function aendern(firma,fn,nachricht){
+async function allesLaden(){await laden();await Promise.all([bauLaden(),nfLaden(),pLaden(),vorschauLaden()])}
+
+const LISTEN={
+ v:{laden:laden,liste:()=>zeilen,id:o=>o.firma,speichern:async n=>{const d=await api(DATEI,"PUT",{message:n,content:textZuB64(alsText()),sha});sha=d.content.sha}},
+ b:{laden:bauLaden,liste:()=>bau,id:o=>o.id,speichern:async n=>{const body={message:n,content:textZuB64(JSON.stringify(bau,null,1)+"\n")};if(shaBau)body.sha=shaBau;const d=await api(BAU_DATEI,"PUT",body);shaBau=d.content.sha}},
+ n:{laden:nfLaden,liste:()=>nf,id:o=>o.id,speichern:async n=>{const body={message:n,content:textZuB64(JSON.stringify(nf,null,1)+"\n")};if(shaNf)body.sha=shaNf;const d=await api(NF_DATEI,"PUT",body);shaNf=d.content.sha}},
+ p:{laden:pLaden,liste:()=>partner,id:o=>o.id,speichern:async n=>{const body={message:n,content:textZuB64(JSON.stringify(partner,null,1)+"\n")};if(shaP)body.sha=shaP;const d=await api(P_DATEI,"PUT",body);shaP=d.content.sha}}};
+
+async function aendern(typ,id,fn,nachricht){
+ const L=LISTEN[typ];
  for(let v=0;v<2;v++){
-  await laden();
-  const o=zeilen.find(x=>x.firma===firma);
-  if(!o)throw new Error("Firma nicht gefunden");
+  await L.laden();
+  const o=L.liste().find(x=>L.id(x)===id);
+  if(!o)throw new Error("Eintrag nicht gefunden");
   fn(o);
-  try{const d=await api(DATEI,"PUT",{message:nachricht,content:textZuB64(alsText()),sha});sha=d.content.sha;return}
+  try{await L.speichern(nachricht);return}
   catch(e){if(e.status!==409||v===1)throw e}
  }
 }
-async function bauLaden(){
- try{const d=await api(BAU_DATEI,"GET");shaBau=d.sha;bau=JSON.parse(b64zuText(d.content)||"[]")}
- catch(e){if(e.status===404){bau=[];shaBau=""}else throw e}
+async function setze(typ,id,felder,nachricht,mitRueck,meldung){
+ const vorher={};
+ await aendern(typ,id,o=>{for(const k in felder){vorher[k]=o[k]??"";o[k]=felder[k]}},nachricht);
+ if(mitRueck){rueck={typ,id,vorher};melde(meldung,true)}else if(meldung)melde(meldung);
 }
-async function bauAendern(id,fn,nachricht){
- for(let v=0;v<2;v++){
-  await bauLaden();
-  const e=bau.find(x=>x.id===id);
-  if(!e)throw new Error("Baugesuch nicht gefunden");
-  fn(e);
-  const body={message:nachricht,content:textZuB64(JSON.stringify(bau,null,1)+"\n")};
-  if(shaBau)body.sha=shaBau;
-  try{const d=await api(BAU_DATEI,"PUT",body);shaBau=d.content.sha;return}
-  catch(err){if(err.status!==409||v===1)throw err}
- }
-}
-async function nfLaden(){
- try{const d=await api(NF_DATEI,"GET");shaNf=d.sha;nf=JSON.parse(b64zuText(d.content)||"[]")}
- catch(e){if(e.status===404){nf=[];shaNf=""}else throw e}
-}
-async function nfAendern(id,fn,nachricht){
- for(let v=0;v<2;v++){
-  await nfLaden();
-  const e=nf.find(x=>x.id===id);
-  if(!e)throw new Error("Firma nicht gefunden");
-  fn(e);
-  const body={message:nachricht,content:textZuB64(JSON.stringify(nf,null,1)+"\n")};
-  if(shaNf)body.sha=shaNf;
-  try{const d=await api(NF_DATEI,"PUT",body);shaNf=d.content.sha;return}
-  catch(err){if(err.status!==409||v===1)throw err}
- }
-}
-function nfEinsetzen(s,e,maskieren){
- const m=maskieren?esc:(x=>x);
- return String(s).split("@@FIRMA@@").join(m(e.firma||"")).split("@@ORT@@").join(m(e.ort||""));
-}
-function nfVorlage(e){
- if(!VORSCHAU)return null;
- const sp=["de","fr","beide"].includes(e.sprache)?e.sprache:"de";
- return VORSCHAU["nf_"+(["bau","verwaltung"].includes(e.art)?e.art:"lokal")+"_"+sp];
-}
-function nfKarte(e,i){
- const sp=["de","fr","beide"].includes(e.sprache)?e.sprache:"de";
- const adresse=[e.strasse,[e.plz,e.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ");
- let k=`<div class="card"><h2>${esc(e.firma)} <span class="badge">${esc(NF_ART[e.art]||e.art)}</span></h2>
-  <div class="meta">${esc(adresse)} · gegründet (publiziert) ${datumCH(e.publiziert)}</div>`;
- if(e.zweck)k+=`<div class="beschrieb">${esc(e.zweck)}</div>`;
- const vs=nfVorlage(e);
- if(e.status==="neu"){
-  k+=`<div class="vorschau"><label>E-Mail-Adresse</label><input id="nf_email_${i}" value="${esc(e.email)}" placeholder="z.B. info@firma.ch">
-   ${e.website?`<a class="k-link" style="margin:0 6px 10px 0" href="${esc(e.website)}" target="_blank" rel="noopener">Website</a>`:""}<a class="k-link" style="margin:0 0 10px" href="${esc(sucheLink(e.firma,adresse))}" target="_blank" rel="noopener">🔍 Mail-Adresse im Internet suchen</a>
-   ${vs?`<div><b>Betreff:</b> ${esc(nfEinsetzen(vs.betreff,e,false))}</div>`:""}
-   <div class="sprachen">${["de","fr","beide"].map(s=>`<button class="${s===sp?"on":""}" data-a="nfsprache" data-s="${s}" data-i="${i}">${SPRACHKURZ[s]}</button>`).join("")}</div></div>`;
- }else if(e.email){
-  k+=`<div class="vorschau"><b>An:</b> ${esc(e.email)}<br><b>Sprache:</b> ${SPRACHNAME[sp]}${vs?`<br><b>Betreff:</b> ${esc(nfEinsetzen(vs.betreff,e,false))}`:""}</div>`;
- }
- if(vs){
-  const key="nf|"+e.id;
-  k+=`<button class="grau voll" data-a="nfansehen" data-i="${i}">${offen.has(key)?"Mail schliessen":"Mail ansehen"}</button>`;
-  if(offen.has(key))k+=`<iframe class="mail" sandbox="allow-same-origin" srcdoc="${esc(nfEinsetzen(vs.html,e,true))}" onload="try{this.style.height=(this.contentDocument.documentElement.scrollHeight+10)+'px'}catch(e){}"></iframe>`;
- }
- if(e.status==="freigegeben")k+=`<div class="info">Mail geht beim nächsten Versand raus (Mo–Fr 8:37)</div>`;
- if(e.status==="gesendet")k+=`<div class="info">Mail gesendet am <b>${datumCH(e.datum)}</b></div>`;
- if(e.notiz)k+=`<div class="meta">Notiz: ${esc(e.notiz)}</div>`;
+function finde(typ,id){const L=LISTEN[typ];return L.liste().find(x=>L.id(x)===id)}
 
- if(e.status==="neu")k+=`<div class="knoepfe"><button class="ok" data-a="nfsenden" data-i="${i}">Senden</button><button class="nein" data-a="nfnein" data-i="${i}">Nein</button></div>`;
- else if(e.status==="freigegeben")k+=`<div class="knoepfe"><button class="grau" data-a="nfzurueck" data-i="${i}">Nicht senden (zurück)</button></div>`;
- else if(e.status==="nein")k+=`<div class="knoepfe"><button class="grau" data-a="nfzurueck" data-i="${i}">Doch anschauen (zurück zu «Neu»)</button></div>`;
- return k+`</div>`;
+/* ---------- Mail-Vorschau ---------- */
+function einsetzenRegion(s,firma,g,m){return String(s).split("@@FIRMA@@").join(m(firma)).split("@@REGION_DE@@").join(m(REGION.de[g])).split("@@REGION_FR@@").join(m(REGION.fr[g]))}
+function einsetzenOrt(s,firma,ort,m){return String(s).split("@@FIRMA@@").join(m(firma||"")).split("@@ORT@@").join(m(ort||""))}
+function einsetzenBau(s,e,m){return String(s).split("@@PROJEKT@@").join(m(e.projekt||e.titel||"")).split("@@ORT@@").join(m(e.ort||e.gemeinde||""))}
+const ohne=x=>x;
+function vorlage(typ,o,art){
+ if(!VORSCHAU)return null;
+ const sp=sprache(o);let v,ein;
+ if(typ==="v"){v=VORSCHAU[(art==="nachfass"?"nachfass_":"")+sp];ein=m=>s=>einsetzenRegion(s,o.firma,gebiet(o),m)}
+ else if(typ==="p"){v=VORSCHAU[(art==="nachfass"?"partner_nf_":"partner_")+sp];ein=m=>s=>einsetzenRegion(s,o.firma,gebiet(o),m)}
+ else if(typ==="n"){v=VORSCHAU["nf_"+(["bau","verwaltung"].includes(o.art)?o.art:"lokal")+"_"+sp];ein=m=>s=>einsetzenOrt(s,o.firma,o.ort,m)}
+ else {v=VORSCHAU["bau_"+sp];ein=m=>s=>einsetzenBau(s,o,m)}
+ if(!v)return null;
+ return {betreff:ein(ohne)(v.betreff),html:ein(esc)(v.html)};
 }
-function zeigeNf(){
- const zahl=g=>nf.filter(e=>e.status===g).length;
- let h=`<div class="tabs">`+Object.keys(NF_NAMEN).map(k=>`<button data-nftab="${k}" class="${k===nfAnsicht?"on":""}">${NF_NAMEN[k]}${k!=="alle"?" ("+zahl(k)+")":""}</button>`).join("")+`</div>`;
- const liste=nf.map((e,i)=>({e,i})).filter(x=>nfAnsicht==="alle"||x.e.status===nfAnsicht);
- if(!nf.length)h+=`<div class="hinweis">Noch keine neuen Firmen. Sie kommen ab dem nächsten Radar-Lauf (Mo–Fr ca. 6:47).</div>`;
- else if(!liste.length)h+=`<div class="hinweis">Nichts in dieser Liste.</div>`;
- for(const {e,i} of liste)h+=nfKarte(e,i);
+let blattDaten=null;
+function zeigeBlatt(){
+ const s=document.getElementById("schicht");
+ if(!blattDaten){s.innerHTML="";document.body.style.overflow="";return}
+ document.body.style.overflow="hidden";
+ s.innerHTML=`<div class="schicht" data-a="zu"><div class="blatt"><div class="bkopf"><div>An ${esc(blattDaten.an||"")}<b>${esc(blattDaten.betreff)}</b></div><button class="auf" data-a="zu" aria-label="Schliessen">✕</button></div><iframe sandbox="allow-same-origin" srcdoc="${esc(blattDaten.html)}"></iframe></div></div>`;
+}
+document.getElementById("schicht").addEventListener("click",e=>{
+ if(e.target.dataset.a==="zu"||e.target.closest("button[data-a=zu]")){blattDaten=null;zeigeBlatt()}
+});
+
+/* ---------- Zählen ---------- */
+function zahlen(){
+ const z=(l,st)=>l.filter(x=>x.status===st).length;
+ return {
+  v:z(zeilen,"bereit"),b:z(bau,"neu"),n:z(nf,"neu"),p:z(partner,"neu"),
+  frei:Math.min(z(zeilen,"freigegeben"),5)+Math.min(z(bau,"freigegeben"),5)+Math.min(z(nf,"freigegeben"),5)+Math.min(z(partner,"freigegeben"),5),
+  antwort:z(zeilen,"antwort")+z(partner,"antwort"),
+  gesendet:[zeilen,bau,nf,partner].reduce((s,l)=>s+l.filter(x=>["gesendet","nachgefasst","antwort","kunde","stop"].includes(x.status)).length,0),
+  kunden:z(zeilen,"kunde")+z(partner,"kunde")};
+}
+
+/* ---------- Ansichten ---------- */
+function zeige(){
+ const B=BEREICHE[modus];
+ document.getElementById("kopftitel").textContent=modus==="start"?"Global Home":B.titel;
+ document.getElementById("kopfunter").textContent=modus==="start"?"Akquise":"Global Home · Akquise";
+ zeigeNav();
+ if(modus==="start")app.innerHTML=startSeite();
+ else app.innerHTML=leiste()+liste();
+ zeigeBlatt();
+}
+function zeigeNav(){
+ const n=document.getElementById("nav");n.style.display="flex";
+ const z=zahlen();const anz={verwaltungen:z.v,bau:z.b,nf:z.n,partner:z.p};
+ document.getElementById("navinnen").innerHTML=Object.keys(BEREICHE).map(k=>`<button data-modus="${k}" class="${k===modus?"on":""}"><span class="sym">${BEREICHE[k].sym}</span>${BEREICHE[k].name}${anz[k]?`<span class="zahl">${anz[k]>99?"99+":anz[k]}</span>`:""}</button>`).join("");
+}
+function startSeite(){
+ const z=zahlen();const h=new Date().getHours();
+ const gruss=h<11?"Guten Morgen":h<17?"Guten Tag":"Guten Abend";
+ const total=z.v+z.b+z.n+z.p;
+ let s=`<div class="gruss">${gruss}</div><div class="gruss-unter">${total?`${total} Einträge warten auf dich.`:"Alles erledigt – super!"}</div>`;
+ if(z.antwort)s+=`<button class="band gelb" data-sprung="verwaltungen:antwort"><span class="sym">💬</span><span><b>${z.antwort} ${z.antwort===1?"Antwort":"Antworten"}</b> erhalten – jetzt anschauen</span></button>`;
+ s+=`<div class="abschnitt">Zu prüfen</div><div class="raster">
+  ${kachel("verwaltungen","bereit","🏢",z.v,"Verwaltungen")}
+  ${kachel("bau","neu","🏗",z.b,"Baugesuche")}
+  ${kachel("nf","neu","✨",z.n,"Neue Firmen")}
+  ${kachel("partner","neu","🤝",z.p,"Partner")}</div>`;
+ s+=`<div class="abschnitt">Versand</div><div class="band ${z.frei?"gruen":""}"><span class="sym">📨</span><span>${z.frei?`<b>${z.frei} ${z.frei===1?"Mail geht":"Mails gehen"}</b> ${naechsterVersand()} raus`:`Nichts freigegeben – nächster Versand ${naechsterVersand()}`}</span></div>`;
+ s+=`<div class="raster" style="margin-top:10px"><div class="kachel"><div class="n">Bisher angeschrieben</div><div class="z">${z.gesendet}</div></div><div class="kachel"><div class="n">Neue Kunden</div><div class="z">${z.kunden}</div></div></div>`;
+ s+=`<div class="abschnitt">Automatisch jeden Werktag</div><div class="karte" style="font-size:13.5px;line-height:1.9;color:#4a3a30">
+  6:47 Neue Firmen aus dem Handelsregister<br>7:07 Partner aus Baugesuchen sammeln<br>7:17 Baugesuche und Ausschreibungen<br>8:07 Antworten im Postfach erkennen<br>8:37 Versand der freigegebenen Mails</div>
+  <div style="text-align:center;margin-top:16px"><button class="chip" data-a="ab">Abmelden</button></div>`;
+ return s;
+}
+function kachel(m,tab,sym,z,name){return `<button class="kachel" data-sprung="${m}:${tab}"><span class="sym">${sym}</span><div class="z">${z}</div><div class="n">${name}</div></button>`}
+
+function aktuelleListe(){
+ const t=ansicht[modus];
+ const passt={
+  verwaltungen:o=>t==="alle"||(t==="ohne"?["neu","keine_mail"].includes(o.status):o.status===t),
+  bau:e=>t==="alle"||(t==="erledigt"?["gesendet","brief","erledigt"].includes(e.status):e.status===t),
+  nf:e=>t==="alle"||e.status===t,
+  partner:e=>t==="alle"||e.status===t}[modus];
+ const quelle={verwaltungen:zeilen,bau:bau,nf:nf,partner:partner}[modus];
+ const q=suche.toLowerCase();
+ return quelle.filter(passt).filter(e=>!artFilter||e.art===artFilter)
+  .filter(e=>!q||[e.firma,e.ort,e.email,e.projekt,e.gemeinde,e.zweck,e.strasse,(e.kontakte||[]).map(k=>k.name).join(" ")].join(" ").toLowerCase().includes(q));
+}
+function leiste(){
+ const quelle={verwaltungen:zeilen,bau:bau,nf:nf,partner:partner}[modus];
+ const zaehle=k=>k==="alle"?quelle.length:modus==="verwaltungen"&&k==="ohne"?quelle.filter(o=>["neu","keine_mail"].includes(o.status)).length:modus==="bau"&&k==="erledigt"?quelle.filter(e=>["gesendet","brief","erledigt"].includes(e.status)).length:quelle.filter(e=>e.status===k).length;
+ let h=`<div class="leiste"><div class="chips">`+Object.entries(TABS[modus]).map(([k,n])=>`<button class="chip ${ansicht[modus]===k?"on":""}" data-tab="${k}">${n} <span style="opacity:.7">${zaehle(k)}</span></button>`).join("")+`</div>`;
+ const arten=modus==="nf"?NF_ART:modus==="partner"?P_ART:null;
+ if(arten)h+=`<div class="chips" style="margin-top:6px"><button class="chip klein ${!artFilter?"on":""}" data-art="">Alle Arten</button>`+Object.entries(arten).map(([k,n])=>`<button class="chip klein ${artFilter===k?"on":""}" data-art="${k}">${n}</button>`).join("")+`</div>`;
+ h+=`<div class="suche"><input id="suchfeld" type="search" placeholder="Suchen: Name, Ort, Mail …" value="${esc(suche)}">${modus==="partner"?`<button class="k" data-a="pneu" aria-label="Firma hinzufügen">＋</button>`:""}</div></div>`;
  return h;
 }
-async function nfKlick(b){
- const a=b.dataset.a,e=nf[b.dataset.i];
- try{
-  if(a==="nfansehen"){const key="nf|"+e.id;offen.has(key)?offen.delete(key):offen.add(key)}
-  else if(a==="nfsprache"){if(b.dataset.s===e.sprache)return;b.disabled=true;await nfAendern(e.id,x=>{x.sprache=b.dataset.s},"Sprache: "+e.firma);melde("Sprache: "+SPRACHNAME[b.dataset.s])}
-  else if(a==="nfsenden"){
-   const email=val("nf_email_"+b.dataset.i);
-   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){melde("Bitte zuerst eine gültige E-Mail-Adresse eingeben");return}
-   b.disabled=true;
-   await nfAendern(e.id,x=>{x.email=email;x.status="freigegeben"},"Neue Firma freigegeben: "+e.firma);
-   melde("Freigegeben ✓ – geht beim nächsten Versand raus");
+function liste(){
+ let h="";
+ if(modus==="partner"&&pNeu)h+=partnerFormular();
+ const l=aktuelleListe();
+ if(!l.length){
+  const leer={verwaltungen:"Keine Verwaltungen in dieser Liste.",bau:"Keine Baugesuche in dieser Liste.",nf:"Keine neuen Firmen in dieser Liste.",partner:"Keine Partner in dieser Liste."}[modus];
+  return h+`<div class="leer-hinweis"><span class="gross">✓</span>${suche||artFilter?"Nichts gefunden.":leer}</div>`;
+ }
+ const fn={verwaltungen:vKarte,bau:bKarte,nf:nKarte,partner:pKarte}[modus];
+ return h+l.map(fn).join("");
+}
+
+/* ---------- Karten ---------- */
+function sprachKnoepfe(typ,id,sp){return `<label>Sprache der Mail</label><div class="sprachen">${["de","fr","beide"].map(s=>`<button class="${s===sp?"on":""}" data-a="sprache" data-typ="${typ}" data-id="${esc(id)}" data-s="${s}">${SPRACHKURZ[s]}</button>`).join("")}</div>`}
+function statusPille(st){const c=["antwort","kunde","gesendet","nachgefasst"].includes(st)?"gruen":["stop","abgelehnt","gesperrt","nein"].includes(st)?"rot":st==="freigegeben"?"gelb":"";return `<span class="pille ${c}">${esc(STATUS_NAME[st]||st)}</span>`}
+function aufKnopf(key){return `<button class="auf" data-a="auf" data-key="${esc(key)}" aria-label="Details">${offen.has(key)?"▴":"▾"}</button>`}
+function verlauf(o){
+ let s="";
+ if(o.status==="gesendet"&&o.datum)s+=`<div class="info">Gesendet am <b>${datumCH(o.datum)}</b> · Nachfass-Mail automatisch ab <b>${plusTage(o.datum,NACHFASS_TAGE)}</b></div>`;
+ if(o.status==="nachgefasst"&&o.datum)s+=`<div class="info">Nachfass-Mail gesendet am <b>${datumCH(o.datum)}</b> · danach kommt nichts mehr</div>`;
+ if(o.status==="antwort")s+=`<div class="info gruen">Hat geantwortet – bitte persönlich zurückmelden</div>`;
+ if(o.status==="freigegeben")s+=`<div class="info">Geht ${naechsterVersand()} raus</div>`;
+ if(o.status==="stop")s+=`<div class="info">Will keine Mails – wird nie mehr angeschrieben</div>`;
+ return s;
+}
+function vKarte(o){
+ const key="v|"+o.firma, st=o.status, sp=sprache(o), g=gebiet(o), id=esc(o.firma), fid=esc(encodeURIComponent(o.firma));
+ const nachfassPhase=st==="gesendet"||st==="nachgefasst";
+ let k=`<div class="karte"><div class="kopf"><div class="wer"><h3>${esc(o.firma)} ${ansicht.verwaltungen==="alle"?statusPille(st):""}</h3>
+  <div class="unter">${esc(o.ort)}${o.website?" · "+esc(o.website):""} · ${SPRACHKURZ[sp]}</div></div>${aufKnopf(key)}</div>`;
+ k+=o.email?`<div class="mail">✉ ${esc(o.email)}</div>`:`<div class="mail leer">Keine Mail-Adresse</div>`;
+ k+=verlauf(o);
+ if(o.notiz)k+=`<div class="text">📝 ${esc(o.notiz)}</div>`;
+ if(st==="bereit")k+=`<div class="knoepfe"><button class="k haupt" data-a="vsenden" data-id="${id}">Senden</button><button class="k sym" data-a="ansehen" data-typ="v" data-id="${id}" aria-label="Mail ansehen">👁</button><button class="k sym rot" data-a="vnein" data-id="${id}" aria-label="Nicht anschreiben">✕</button></div>`;
+ else if(st==="freigegeben")k+=`<div class="knoepfe"><button class="k breit" data-a="vzurueck" data-id="${id}">Nicht senden</button><button class="k sym" data-a="ansehen" data-typ="v" data-id="${id}" aria-label="Mail ansehen">👁</button></div>`;
+ else if(nachfassPhase)k+=`<div class="knoepfe"><button class="k haupt" data-a="vantwort" data-id="${id}">Antwort erhalten</button><button class="k rot" data-a="vstop" data-id="${id}">STOP</button></div>`;
+ else if(st==="antwort")k+=`<div class="knoepfe"><button class="k haupt" data-a="vkunde" data-id="${id}">Ist jetzt Kunde 🎉</button></div>`;
+ else if(["neu","keine_mail"].includes(st))k+=`<div class="links"><a href="${esc(sucheLink(o.firma,o.ort))}" target="_blank" rel="noopener">🔍 Mail-Adresse suchen</a></div>`;
+ if(offen.has(key)){
+  k+=`<div class="details">`;
+  if(!["kunde","stop","gesperrt"].includes(st)){
+   k+=`<label>E-Mail</label><input id="f_email_${fid}" value="${esc(o.email)}" inputmode="email">
+   <label>Sprache</label><select id="f_sprache_${fid}">${["de","fr","beide"].map(s=>`<option value="${s}"${sp===s?" selected":""}>${SPRACHNAME[s]}</option>`).join("")}</select>
+   <label>Gebiet</label><select id="f_gebiet_${fid}">${GEBIETE.map(x=>`<option${g===x?" selected":""}>${x}</option>`).join("")}</select>
+   <label>Notiz</label><textarea id="f_notiz_${fid}" rows="2">${esc(o.notiz)}</textarea>
+   <div class="knoepfe"><button class="k haupt" data-a="vspeichern" data-id="${id}">Speichern</button></div>`;
   }
-  else if(a==="nfnein"){b.disabled=true;await nfAendern(e.id,x=>{x.status="nein"},"Neue Firma: nein");melde("Weggelegt")}
-  else if(a==="nfzurueck"){b.disabled=true;await nfAendern(e.id,x=>{x.status="neu"},"Neue Firma: zurück");melde("Zurück bei «Neu»")}
-  zeige();
- }catch(err){melde("Fehler: "+err.message);b.disabled=false}
-}
-async function pLaden(){
- try{const d=await api(P_DATEI,"GET");shaP=d.sha;partner=JSON.parse(b64zuText(d.content)||"[]")}
- catch(e){if(e.status===404){partner=[];shaP=""}else throw e}
-}
-async function pSpeichern(fn,nachricht){
- for(let v=0;v<2;v++){
-  await pLaden();
-  fn(partner);
-  const body={message:nachricht,content:textZuB64(JSON.stringify(partner,null,1)+"\n")};
-  if(shaP)body.sha=shaP;
-  try{const d=await api(P_DATEI,"PUT",body);shaP=d.content.sha;return}
-  catch(err){if(err.status!==409||v===1)throw err}
+  if(nachfassPhase&&VORSCHAU)k+=`<div class="knoepfe"><button class="k breit" data-a="ansehen" data-typ="v" data-id="${id}" data-art="erst">Erste Mail</button><button class="k breit" data-a="ansehen" data-typ="v" data-id="${id}" data-art="nachfass">Nachfass-Mail</button></div>`;
+  k+=`<div class="links">${o.website?`<a href="${esc(webLink(o.website))}" target="_blank" rel="noopener">🌐 Website</a>`:""}<a href="${esc(sucheLink(o.firma,o.ort))}" target="_blank" rel="noopener">🔍 Im Internet suchen</a></div></div>`;
  }
-}
-async function pAendern(id,fn,nachricht){
- await pSpeichern(liste=>{const e=liste.find(x=>x.id===id);if(!e)throw new Error("Firma nicht gefunden");fn(e)},nachricht);
-}
-function pVorlage(e,art){
- if(!VORSCHAU)return null;
- const sp=sprache(e);
- return VORSCHAU[(art==="nachfass"?"partner_nf_":"partner_")+sp];
-}
-function pKnopfAnsehen(e,i,art,text){
- const key="p|"+e.id+"|"+art;
- return `<button class="grau voll" data-a="pansehen" data-art="${art}" data-i="${i}">${offen.has(key)?text+" schliessen":text+" ansehen"}</button>`;
-}
-function pFenster(e,art){
- const key="p|"+e.id+"|"+art, vs=pVorlage(e,art);
- if(!offen.has(key)||!vs)return "";
- return `<iframe class="mail" sandbox="allow-same-origin" srcdoc="${esc(einsetzen(vs.html,e.firma,gebiet(e),true))}" onload="try{this.style.height=(this.contentDocument.documentElement.scrollHeight+10)+'px'}catch(e){}"></iframe>`;
-}
-function pKarte(e,i){
- const sp=sprache(e), g=gebiet(e), st=e.status;
- const adresse=[e.strasse,[e.plz,e.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ");
- const nfPhase=(st==="gesendet"||st==="nachgefasst");
- let k=`<div class="card"><h2>${esc(e.firma)} <span class="badge">${esc(P_ART[e.art]||e.art||"")}</span></h2>
-  <div class="meta">${esc(adresse)}${e.quelle?" · "+esc(e.quelle):""}</div>`;
- if(st==="gesendet"&&e.datum)k+=`<div class="info">Erste Mail gesendet am <b>${datumCH(e.datum)}</b> · Nachfass-Mail geht automatisch ab <b>${plusTage(e.datum,NACHFASS_TAGE)}</b> raus</div>`;
- if(st==="nachgefasst"&&e.datum)k+=`<div class="info">Nachfass-Mail gesendet am <b>${datumCH(e.datum)}</b> · danach kommt nichts mehr</div>`;
- if(st==="antwort")k+=`<div class="info">Hat geantwortet – wird nicht mehr automatisch angeschrieben</div>`;
- if(st==="stop")k+=`<div class="info">Will keine Mails – wird nie mehr angeschrieben</div>`;
- if(st==="kunde")k+=`<div class="info">Ist Kunde 🎉</div>`;
- if(st==="freigegeben")k+=`<div class="info">Mail geht beim nächsten Versand raus (Mo–Fr 8:37)</div>`;
- const vs=pVorlage(e,nfPhase?"nachfass":"erst");
- if(st==="neu"){
-  k+=`<div class="vorschau"><label>E-Mail-Adresse</label><input id="p_email_${i}" value="${esc(e.email)}" placeholder="z.B. info@firma.ch">
-   ${e.website?`<a class="k-link" style="margin:0 6px 10px 0" href="${esc(/^https?:/.test(e.website)?e.website:"https://"+e.website)}" target="_blank" rel="noopener">Website</a>`:""}<a class="k-link" style="margin:0 0 10px" href="${esc(sucheLink(e.firma,adresse))}" target="_blank" rel="noopener">🔍 Mail-Adresse im Internet suchen</a>
-   <label>Gebiet</label><select id="p_gebiet_${i}">${["biel","seeland","bern","jura","solothurn"].map(x=>`<option${g===x?" selected":""}>${x}</option>`).join("")}</select>
-   ${vs?`<div><b>Betreff:</b> ${esc(einsetzen(vs.betreff,e.firma,g,false))}</div>`:""}
-   <div class="sprachen">${["de","fr","beide"].map(s=>`<button class="${s===sp?"on":""}" data-a="psprache" data-s="${s}" data-i="${i}">${SPRACHKURZ[s]}</button>`).join("")}</div></div>`;
- }else if(e.email){
-  k+=`<div class="vorschau"><b>An:</b> ${esc(e.email)}<br><b>Sprache:</b> ${SPRACHNAME[sp]}${vs?`<br><b>${nfPhase?"Betreff Nachfass":"Betreff"}:</b> ${esc(einsetzen(vs.betreff,e.firma,g,false))}`:""}</div>`;
- }
- if(VORSCHAU){
-  if(nfPhase){k+=`<div class="ansichten">${pKnopfAnsehen(e,i,"erst","Erste Mail")}${pKnopfAnsehen(e,i,"nachfass","Nachfass")}</div>`+pFenster(e,"erst")+pFenster(e,"nachfass")}
-  else k+=pKnopfAnsehen(e,i,"erst","Mail")+pFenster(e,"erst");
- }
- if(e.notiz)k+=`<div class="meta">Notiz: ${esc(e.notiz)}</div>`;
- if(st==="neu")k+=`<div class="knoepfe"><button class="ok" data-a="psenden" data-i="${i}">Senden</button><button class="nein" data-a="pnein" data-i="${i}">Nein</button></div>`;
- else if(st==="freigegeben")k+=`<div class="knoepfe"><button class="grau" data-a="pzurueck" data-i="${i}">Nicht senden (zurück)</button></div>`;
- else if(nfPhase)k+=`<div class="knoepfe"><button class="ok" data-a="pantwort" data-i="${i}">Antwort erhalten</button><button class="nein" data-a="pstop" data-i="${i}">STOP</button></div>`;
- else if(st==="antwort")k+=`<div class="knoepfe"><button class="ok" data-a="pkunde" data-i="${i}">Ist jetzt Kunde</button></div>`;
- else if(st==="nein")k+=`<div class="knoepfe"><button class="grau" data-a="pzurueck" data-i="${i}">Doch anschauen (zurück)</button></div>`;
  return k+`</div>`;
 }
-function pFormular(){
- return `<div class="card"><h2>Firma hinzufügen</h2>
-  <label>Firmenname</label><input id="pn_firma" placeholder="z.B. Muster Architektur AG">
-  <label>Art</label><select id="pn_art">${Object.keys(P_ART).map(a=>`<option value="${a}">${P_ART[a]}</option>`).join("")}</select>
+function nKarte(e){
+ const key="n|"+e.id, st=e.status, sp=sprache(e), id=esc(e.id), adr=adresseVon(e);
+ let k=`<div class="karte"><div class="kopf"><div class="wer"><h3>${esc(e.firma)}</h3>
+  <div class="unter"><span class="pille">${esc(NF_ART[e.art]||e.art)}</span> ${esc(adr)}</div></div>${aufKnopf(key)}</div>`;
+ if(e.zweck)k+=`<div class="text ${offen.has(key)?"":"kurz"}">${esc(e.zweck)}</div>`;
+ k+=e.email?`<div class="mail">✉ ${esc(e.email)}</div>`:`<div class="mail leer">Noch keine Mail-Adresse</div>`;
+ if(st==="freigegeben")k+=`<div class="info">Geht ${naechsterVersand()} raus</div>`;
+ if(st==="gesendet")k+=`<div class="info gruen">Gesendet am <b>${datumCH(e.datum)}</b></div>`;
+ if(st==="neu")k+=`<div class="knoepfe"><button class="k haupt" data-a="nsenden" data-id="${id}">${e.email?"Senden":"Mail-Adresse eintragen"}</button><button class="k sym" data-a="ansehen" data-typ="n" data-id="${id}" aria-label="Mail ansehen">👁</button><button class="k sym rot" data-a="nnein" data-id="${id}" aria-label="Weglegen">✕</button></div>`;
+ else if(st==="freigegeben")k+=`<div class="knoepfe"><button class="k breit" data-a="nzurueck" data-id="${id}">Nicht senden</button><button class="k sym" data-a="ansehen" data-typ="n" data-id="${id}" aria-label="Mail ansehen">👁</button></div>`;
+ else if(st==="nein")k+=`<div class="knoepfe"><button class="k breit" data-a="nzurueck" data-id="${id}">Doch anschauen</button></div>`;
+ if(offen.has(key)){
+  k+=`<div class="details">`;
+  if(st==="neu")k+=`<label>E-Mail-Adresse</label><input id="mail_${id}" value="${esc(e.email)}" placeholder="info@firma.ch" inputmode="email">`+sprachKnoepfe("n",e.id,sp);
+  k+=`<div class="unter" style="margin-top:10px">Gegründet (publiziert) ${datumCH(e.publiziert)}</div>
+  <div class="links">${e.website?`<a href="${esc(webLink(e.website))}" target="_blank" rel="noopener">🌐 Website</a>`:""}<a href="${esc(sucheLink(e.firma,adr))}" target="_blank" rel="noopener">🔍 Mail-Adresse suchen</a></div></div>`;
+ }
+ return k+`</div>`;
+}
+function pKarte(e){
+ const key="p|"+e.id, st=e.status, sp=sprache(e), g=gebiet(e), id=esc(e.id), adr=adresseVon(e);
+ const nachfassPhase=st==="gesendet"||st==="nachgefasst";
+ let k=`<div class="karte"><div class="kopf"><div class="wer"><h3>${esc(e.firma)} ${pAnsichtPille(st)}</h3>
+  <div class="unter"><span class="pille">${esc(P_ART[e.art]||e.art||"")}</span> ${esc(adr)}</div></div>${aufKnopf(key)}</div>`;
+ if(e.quelle)k+=`<div class="text ${offen.has(key)?"":"kurz"}" style="color:var(--grau)">${esc(e.quelle)}</div>`;
+ k+=e.email?`<div class="mail">✉ ${esc(e.email)}</div>`:`<div class="mail leer">Noch keine Mail-Adresse</div>`;
+ k+=verlauf(e);
+ if(e.notiz)k+=`<div class="text">📝 ${esc(e.notiz)}</div>`;
+ if(st==="neu")k+=`<div class="knoepfe"><button class="k haupt" data-a="psenden" data-id="${id}">${e.email?"Senden":"Mail-Adresse eintragen"}</button><button class="k sym" data-a="ansehen" data-typ="p" data-id="${id}" aria-label="Mail ansehen">👁</button><button class="k sym rot" data-a="pnein" data-id="${id}" aria-label="Weglegen">✕</button></div>`;
+ else if(st==="freigegeben")k+=`<div class="knoepfe"><button class="k breit" data-a="pzurueck" data-id="${id}">Nicht senden</button><button class="k sym" data-a="ansehen" data-typ="p" data-id="${id}" aria-label="Mail ansehen">👁</button></div>`;
+ else if(nachfassPhase)k+=`<div class="knoepfe"><button class="k haupt" data-a="pantwort" data-id="${id}">Antwort erhalten</button><button class="k rot" data-a="pstop" data-id="${id}">STOP</button></div>`;
+ else if(st==="antwort")k+=`<div class="knoepfe"><button class="k haupt" data-a="pkunde" data-id="${id}">Ist jetzt Kunde 🎉</button></div>`;
+ else if(st==="nein")k+=`<div class="knoepfe"><button class="k breit" data-a="pzurueck" data-id="${id}">Doch anschauen</button></div>`;
+ if(offen.has(key)){
+  k+=`<div class="details">`;
+  if(st==="neu")k+=`<label>E-Mail-Adresse</label><input id="mail_${id}" value="${esc(e.email)}" placeholder="info@firma.ch" inputmode="email">
+   <label>Gebiet (steht so in der Mail)</label><select id="gebiet_${id}">${GEBIETE.map(x=>`<option${g===x?" selected":""}>${x}</option>`).join("")}</select>`+sprachKnoepfe("p",e.id,sp);
+  if(nachfassPhase&&VORSCHAU)k+=`<div class="knoepfe"><button class="k breit" data-a="ansehen" data-typ="p" data-id="${id}" data-art="erst">Erste Mail</button><button class="k breit" data-a="ansehen" data-typ="p" data-id="${id}" data-art="nachfass">Nachfass-Mail</button></div>`;
+  k+=`<div class="links">${e.website?`<a href="${esc(webLink(e.website))}" target="_blank" rel="noopener">🌐 Website</a>`:""}<a href="${esc(sucheLink(e.firma,adr))}" target="_blank" rel="noopener">🔍 Mail-Adresse suchen</a></div></div>`;
+ }
+ return k+`</div>`;
+}
+function pAnsichtPille(st){return ansicht.partner==="alle"?statusPille(st):""}
+function partnerFormular(){
+ return `<div class="karte"><h3 style="margin:0 0 4px">Firma hinzufügen</h3>
+  <label>Firmenname</label><input id="pn_firma" placeholder="Muster Architektur AG">
+  <label>Art</label><select id="pn_art">${Object.entries(P_ART).map(([a,n])=>`<option value="${a}">${n}</option>`).join("")}</select>
   <label>Strasse</label><input id="pn_strasse">
-  <label>PLZ</label><input id="pn_plz" inputmode="numeric">
-  <label>Ort</label><input id="pn_ort">
-  <label>E-Mail</label><input id="pn_email" placeholder="info@firma.ch">
+  <div style="display:flex;gap:8px"><div style="width:35%"><label>PLZ</label><input id="pn_plz" inputmode="numeric"></div><div style="flex:1"><label>Ort</label><input id="pn_ort"></div></div>
+  <label>E-Mail</label><input id="pn_email" placeholder="info@firma.ch" inputmode="email">
   <label>Website</label><input id="pn_website" placeholder="www.firma.ch">
-  <label>Sprache</label><select id="pn_sprache">${["de","fr","beide"].map(s=>`<option value="${s}">${SPRACHNAME[s]}</option>`).join("")}</select>
-  <label>Gebiet</label><select id="pn_gebiet">${["biel","seeland","bern","jura","solothurn"].map(x=>`<option>${x}</option>`).join("")}</select>
+  <div style="display:flex;gap:8px"><div style="flex:1"><label>Sprache</label><select id="pn_sprache">${["de","fr","beide"].map(s=>`<option value="${s}">${SPRACHNAME[s]}</option>`).join("")}</select></div>
+  <div style="flex:1"><label>Gebiet</label><select id="pn_gebiet">${GEBIETE.map(x=>`<option>${x}</option>`).join("")}</select></div></div>
   <label>Notiz</label><input id="pn_notiz">
-  <div class="knoepfe"><button class="ok" data-a="pneuspeichern">Speichern</button><button class="grau" data-a="pneuabbrechen">Abbrechen</button></div></div>`;
+  <div class="knoepfe"><button class="k haupt" data-a="pneuspeichern">Speichern</button><button class="k" data-a="pneuzu">Abbrechen</button></div></div>`;
 }
-function zeigePartner(){
- const zahl=g=>partner.filter(e=>e.status===g).length;
- let h=`<div class="tabs">`+Object.keys(P_NAMEN).map(k=>`<button data-ptab="${k}" class="${k===pAnsicht?"on":""}">${P_NAMEN[k]}${k!=="alle"?" ("+zahl(k)+")":""}</button>`).join("")+`</div>`;
- h+=pNeu?pFormular():`<button class="grau voll" data-a="pneu">+ Firma hinzufügen</button>`;
- const liste=partner.map((e,i)=>({e,i})).filter(x=>pAnsicht==="alle"||x.e.status===pAnsicht);
- if(!partner.length)h+=`<div class="hinweis">Noch keine Partner-Firmen. Sie werden ab dem nächsten Lauf automatisch aus den Baugesuchen gesammelt (Mo–Fr ca. 7:07).</div>`;
- else if(!liste.length)h+=`<div class="hinweis">Nichts in dieser Liste.</div>`;
- for(const {e,i} of liste)h+=pKarte(e,i);
- return h;
-}
-async function pKlick(b){
- const a=b.dataset.a,e=partner[b.dataset.i];
- try{
-  if(a==="pansehen"){const key="p|"+e.id+"|"+b.dataset.art;offen.has(key)?offen.delete(key):offen.add(key)}
-  else if(a==="pneu"){pNeu=true}
-  else if(a==="pneuabbrechen"){pNeu=false}
-  else if(a==="pneuspeichern"){
-   const firma=val("pn_firma");
-   if(!firma){melde("Bitte einen Firmennamen eingeben");return}
-   const email=val("pn_email");
-   if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){melde("E-Mail-Adresse stimmt nicht");return}
-   const id="p-"+firma.toLowerCase().replace(/[^a-z0-9]/g,"");
-   const heute=new Date();const iso=`${heute.getFullYear()}-${zwei(heute.getMonth()+1)}-${zwei(heute.getDate())}`;
-   b.disabled=true;
-   await pSpeichern(liste=>{
-    if(liste.some(x=>x.id===id))throw new Error("Diese Firma ist schon in der Liste");
-    liste.unshift({id,firma,art:val("pn_art"),strasse:val("pn_strasse"),plz:val("pn_plz"),ort:val("pn_ort"),
-     website:val("pn_website"),email,sprache:val("pn_sprache"),gebiet:val("pn_gebiet"),quelle:"von Hand eingetragen",
-     rolle:"",status:"neu",notiz:val("pn_notiz"),datum:"",aufgenommen:iso});
-   },"Partner hinzugefügt: "+firma);
-   pNeu=false;pAnsicht="neu";melde("Gespeichert ✓");
-  }
-  else if(a==="psprache"){if(b.dataset.s===sprache(e))return;b.disabled=true;await pAendern(e.id,x=>{x.sprache=b.dataset.s},"Sprache: "+e.firma);melde("Sprache: "+SPRACHNAME[b.dataset.s])}
-  else if(a==="psenden"){
-   const email=val("p_email_"+b.dataset.i), g=val("p_gebiet_"+b.dataset.i);
-   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){melde("Bitte zuerst eine gültige E-Mail-Adresse eingeben");return}
-   b.disabled=true;
-   await pAendern(e.id,x=>{x.email=email;x.gebiet=g;x.status="freigegeben"},"Partner freigegeben: "+e.firma);
-   melde("Freigegeben ✓ – geht beim nächsten Versand raus");
-  }
-  else if(a==="pnein"){b.disabled=true;await pAendern(e.id,x=>{x.status="nein"},"Partner: nein");melde("Weggelegt")}
-  else if(a==="pzurueck"){b.disabled=true;await pAendern(e.id,x=>{x.status="neu"},"Partner: zurück");melde("Zurück bei «Zu prüfen»")}
-  else if(a==="pantwort"){b.disabled=true;await pAendern(e.id,x=>{x.status="antwort"},"Partner Antwort: "+e.firma);melde("Antwort vermerkt ✓ – kein Nachfass-Mail")}
-  else if(a==="pstop"){if(!confirm(e.firma+" will keine Mails mehr (STOP)?"))return;b.disabled=true;await pAendern(e.id,x=>{x.status="stop"},"Partner STOP: "+e.firma);melde("STOP vermerkt")}
-  else if(a==="pkunde"){b.disabled=true;await pAendern(e.id,x=>{x.status="kunde"},"Partner Kunde: "+e.firma);melde("Super – als Kunde vermerkt 🎉")}
-  zeige();
- }catch(err){melde("Fehler: "+err.message);b.disabled=false}
-}
-function sucheLink(name,adresse){
- const ort=String(adresse||"").split(",").pop().trim();
- const q=[name,ort,"kontakt e-mail"].filter(Boolean).join(" ");
- return "https://www.google.com/search?q="+encodeURIComponent(q);
-}
-function mehrerePersonen(name){return /,|\bund\b|\bet\b|&/.test(String(name||""))}
-function bauGruppe(st){return ["gesendet","brief","erledigt"].includes(st)?"erledigt":st}
-function bauEinsetzen(s,e,maskieren){
- const m=maskieren?esc:(x=>x);
- return String(s).split("@@PROJEKT@@").join(m(e.projekt||e.titel||"")).split("@@ORT@@").join(m(e.ort||e.gemeinde||""));
-}
-function fristBald(f){
- if(!/^\d{4}-\d{2}-\d{2}$/.test(f||""))return false;
- const [y,m,d]=f.split("-").map(Number);const t=new Date(y,m-1,d);const heute=new Date();heute.setHours(0,0,0,0);
- const tage=(t-heute)/86400000;return tage>=0&&tage<=7;
-}
-function einsetzen(s,firma,g,maskieren){
- const m=maskieren?esc:(x=>x);
- return String(s).split("@@FIRMA@@").join(m(firma))
-  .split("@@REGION_DE@@").join(m(REGION.de[g]))
-  .split("@@REGION_FR@@").join(m(REGION.fr[g]));
-}
-function vorlage(o,art){
- if(!VORSCHAU)return null;
- const sp=sprache(o);
- return art==="nachfass"?VORSCHAU["nachfass_"+sp]:VORSCHAU[sp];
-}
-
-function zeigeLogin(){
- app.innerHTML=`<div class="card"><h2>Anmelden</h2><p class="meta">Gib einmal deinen GitHub-Schlüssel ein (beginnt mit github_pat_). Er wird nur auf diesem Gerät gespeichert.</p>
- <input id="tok" type="password" placeholder="github_pat_..."><div class="knoepfe"><button class="ok" id="los">Anmelden</button></div></div>`;
- document.getElementById("los").onclick=async()=>{
-  token=val("tok");
-  try{await laden();schreib("gh_token",token);await bauLaden();await nfLaden();await pLaden();await vorschauLaden();zeige()}
-  catch(e){melde(e.status===401?"Schlüssel ungültig":"Fehler: "+e.message)}
- };
-}
-function ansichtKnopf(o,i,art,text){
- const key=o.firma+"|"+art;
- return `<button class="grau voll" data-a="ansehen" data-art="${art}" data-i="${i}">${offen.has(key)?text+" schliessen":text+" ansehen"}</button>`;
-}
-function ansichtFenster(o,art){
- const key=o.firma+"|"+art, vs=vorlage(o,art);
- if(!offen.has(key)||!vs)return "";
- const h=einsetzen(vs.html,o.firma,gebiet(o),true);
- return `<iframe class="mail" sandbox="allow-same-origin" srcdoc="${esc(h)}" onload="try{this.style.height=(this.contentDocument.documentElement.scrollHeight+10)+'px'}catch(e){}"></iframe>`;
-}
-function karte(o,i){
- const sp=sprache(o), g=gebiet(o);
- if(bearbeite===o.firma)return `<div class="card"><h2>${esc(o.firma)}</h2>
-  <label>E-Mail</label><input id="f_email" value="${esc(o.email)}">
-  <label>Sprache</label><select id="f_sprache">${["de","fr","beide"].map(s=>`<option value="${s}"${sp===s?" selected":""}>${SPRACHNAME[s]}</option>`).join("")}</select>
-  <label>Gebiet</label><select id="f_gebiet">${["biel","seeland","bern","jura","solothurn"].map(x=>`<option${o.gebiet===x?" selected":""}>${x}</option>`).join("")}</select>
-  <label>Notiz</label><textarea id="f_notiz" rows="2">${esc(o.notiz)}</textarea>
-  <div class="knoepfe"><button class="ok" data-a="speichern" data-i="${i}">Speichern</button><button class="grau" data-a="abbrechen">Abbrechen</button></div></div>`;
-
- const st=o.status;
- const istNachfassPhase=(st==="gesendet"||st==="nachgefasst");
- const artHaupt=istNachfassPhase?"nachfass":"erst";
- const vs=vorlage(o,artHaupt);
- const betreff=vs?einsetzen(vs.betreff,o.firma,g,false):"Vorschau wird erstellt…";
- const sprachWahl=["bereit","freigegeben","gesendet"].includes(st);
-
- let k=`<div class="card"><h2>${esc(o.firma)} <span class="badge">${esc(st)}</span></h2><div class="meta">${esc(o.ort)}${o.website?" · "+esc(o.website):""}</div>`;
-
- if(st==="gesendet"&&o.datum)k+=`<div class="info">Erste Mail gesendet am <b>${datumCH(o.datum)}</b> · Nachfass-Mail geht automatisch ab <b>${plusTage(o.datum,NACHFASS_TAGE)}</b> raus</div>`;
- if(st==="nachgefasst"&&o.datum)k+=`<div class="info">Nachfass-Mail gesendet am <b>${datumCH(o.datum)}</b> · danach kommt nichts mehr</div>`;
- if(st==="antwort")k+=`<div class="info">Hat geantwortet – wird nicht mehr automatisch angeschrieben</div>`;
- if(st==="stop")k+=`<div class="info">Will keine Mails – wird nie mehr angeschrieben</div>`;
-
- if(o.email){
-  k+=`<div class="vorschau"><b>An:</b> ${esc(o.email)}<br><b>Sprache:</b> ${SPRACHNAME[sp]}<br><b>${istNachfassPhase?"Betreff Nachfass":"Betreff"}:</b> ${esc(betreff)}`;
-  if(sprachWahl)k+=`<div class="sprachen">${["de","fr","beide"].map(s=>`<button class="${s===sp?"on":""}" data-a="sprache" data-s="${s}" data-i="${i}">${SPRACHKURZ[s]}</button>`).join("")}</div>`;
-  k+=`</div>`;
-  if(VORSCHAU){
-   if(istNachfassPhase){
-    k+=`<div class="ansichten">${ansichtKnopf(o,i,"erst","Erste Mail")}${ansichtKnopf(o,i,"nachfass","Nachfass")}</div>`;
-    k+=ansichtFenster(o,"erst")+ansichtFenster(o,"nachfass");
-   }else{
-    k+=ansichtKnopf(o,i,"erst","Mail")+ansichtFenster(o,"erst");
-   }
-  }
+function bKarte(e){
+ const key="b|"+e.id, st=e.status, id=esc(e.id), sp=sprache(e), ort=e.ort||e.gemeinde||"";
+ let k=`<div class="karte"><div class="kopf"><div class="wer"><h3>${esc(e.projekt||e.titel)} ${ansicht.bau==="alle"?statusPille(st):""}</h3>
+  <div class="unter">${esc(e.gemeinde)} · publiziert ${datumCH(e.publiziert)}${e.frist?` · <span class="${fristBald(e.frist)?"frist":""}">Frist ${datumCH(e.frist)}</span>`:""}</div></div>${aufKnopf(key)}</div>`;
+ if(e.bauort)k+=`<div class="text">📍 ${esc(e.bauort)}</div>`;
+ if(e.beschrieb)k+=`<div class="text ${offen.has(key)?"":"kurz"}">${esc(offen.has(key)?e.beschrieb:e.beschrieb.slice(0,300))}</div>`;
+ if(bauMail===e.id){
+  const vs=vorlage("b",e);
+  k+=`<div class="details"><b>Mail an ${esc(e.empfaenger)}</b>
+   <label>E-Mail-Adresse</label><input id="b_email" value="${esc(e.email)}" placeholder="info@firma.ch" inputmode="email">
+   <label>Projekt (steht so in der Mail)</label><input id="b_projekt" value="${esc(e.projekt||e.titel)}">
+   <label>Ort</label><input id="b_ort" value="${esc(ort)}">
+   <label>Sprache</label><select id="b_sprache">${["de","fr","beide"].map(s=>`<option value="${s}"${sp===s?" selected":""}>${SPRACHNAME[s]}</option>`).join("")}</select>
+   ${vs?`<div class="text"><b>Betreff:</b> ${esc(vs.betreff)}</div>`:""}
+   <div class="knoepfe"><button class="k haupt" data-a="bfreigeben" data-id="${id}">Senden</button><button class="k sym" data-a="ansehen" data-typ="b" data-id="${id}" aria-label="Mail ansehen">👁</button><button class="k" data-a="babbrechen">Abbrechen</button></div></div></div>`;
+  return k;
  }
- if(o.notiz)k+=`<div class="meta">Notiz: ${esc(o.notiz)}</div>`;
-
- if(st==="bereit")k+=`<div class="knoepfe"><button class="ok" data-a="senden" data-i="${i}">Senden</button><button class="edit" data-a="edit" data-i="${i}">Bearbeiten</button><button class="nein" data-a="nein" data-i="${i}">Nein</button></div>`;
- else if(st==="freigegeben")k+=`<div class="knoepfe"><button class="grau" data-a="zurueck" data-i="${i}">Zurück zu «Zu prüfen»</button></div>`;
- else if(istNachfassPhase)k+=`<div class="knoepfe"><button class="ok" data-a="antwort" data-i="${i}">Antwort erhalten</button><button class="nein" data-a="stop" data-i="${i}">STOP</button></div>`;
- else if(st==="antwort")k+=`<div class="knoepfe"><button class="ok" data-a="kunde" data-i="${i}">Ist jetzt Kunde</button></div>`;
- else if(!["kunde","stop"].includes(st))k+=`<div class="knoepfe"><button class="edit" data-a="edit" data-i="${i}">Bearbeiten</button></div>`;
+ const kontakte=e.kontakte||[];
+ k+=kontakte.map((c,ci)=>`<div class="kontakt"><b>${esc(c.name)}</b> <span class="pille">${c.typ==="firma"?"Firma":"Privat"}</span>
+  <div class="unter">${esc(c.rolle)}${c.adresse?" · "+esc(c.adresse):""}</div>
+  ${c.typ==="firma"?(c.email?`<div class="mail">✉ ${esc(c.email)}</div>`:`<div class="unter">Mail-Adresse nicht automatisch gefunden</div>`):""}
+  ${["neu","gemerkt"].includes(st)?`<div class="knoepfe">${c.typ==="firma"
+   ?`<button class="k haupt" data-a="bmail" data-id="${id}" data-k="${ci}">Mail an diese Firma</button>${c.email?"":`<a class="k" style="text-decoration:none" href="${esc(sucheLink(c.name,c.adresse))}" target="_blank" rel="noopener">🔍</a>`}`
+   :`<button class="k breit" data-a="bbrief" data-id="${id}" data-k="${ci}">✉ Brief drucken</button>`}</div>`:""}</div>`).join("");
+ if(!kontakte.length)k+=`<div class="unter" style="margin-top:8px">Keine Beteiligten gefunden – Details im PDF der Radar-Mail.</div>`;
+ if(st==="freigegeben")k+=`<div class="info">Mail an <b>${esc(e.empfaenger)}</b> geht ${naechsterVersand()} raus</div>`;
+ if(st==="gesendet")k+=`<div class="info gruen">Mail an <b>${esc(e.empfaenger)}</b> gesendet am <b>${datumCH(e.datum)}</b></div>`;
+ if(st==="brief")k+=`<div class="info gruen">Brief an <b>${esc(e.empfaenger)}</b> erstellt am <b>${datumCH(e.datum)}</b></div>`;
+ if(st==="neu")k+=`<div class="knoepfe"><button class="k breit" data-a="bmerken" data-id="${id}">☆ Merken</button><button class="k sym rot" data-a="bnein" data-id="${id}" aria-label="Weglegen">✕</button></div>`;
+ else if(st==="gemerkt")k+=`<div class="knoepfe"><button class="k breit" data-a="berledigt" data-id="${id}">✓ Erledigt</button><button class="k sym rot" data-a="bnein" data-id="${id}" aria-label="Weglegen">✕</button></div>`;
+ else if(st==="freigegeben")k+=`<div class="knoepfe"><button class="k breit" data-a="bzurueck" data-id="${id}">Nicht senden</button></div>`;
+ else if(["gesendet","brief"].includes(st))k+=`<div class="knoepfe"><button class="k breit" data-a="berledigt" data-id="${id}">✓ Erledigt</button></div>`;
  return k+`</div>`;
 }
-const MONATE={de:["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"],
- fr:["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]};
+
+/* ---------- Brief ---------- */
+const MONATE={de:["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"],fr:["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]};
 function briefOeffnen(e,k){
- const sp=e.sprache==="fr"?"fr":"de";
- const heute=new Date();
+ const sp=e.sprache==="fr"?"fr":"de";const heute=new Date();
  const datum=sp==="fr"?`Bienne, le ${heute.getDate()} ${MONATE.fr[heute.getMonth()]} ${heute.getFullYear()}`:`Biel/Bienne, ${heute.getDate()}. ${MONATE.de[heute.getMonth()]} ${heute.getFullYear()}`;
- let logo="";
- const roh=VORSCHAU&&VORSCHAU.de?VORSCHAU.de.html:"";
- const treffer=roh.match(/data:image\/png;base64,[A-Za-z0-9+\/=]+/);
- if(treffer)logo=`<img src="${treffer[0]}" style="width:170px;height:auto">`;
- else logo=`<div style="font-size:24px;font-weight:bold;color:#523223">GLOBAL HOME</div>`;
+ const roh=VORSCHAU&&VORSCHAU.de?VORSCHAU.de.html:"";const treffer=roh.match(/data:image\/png;base64,[A-Za-z0-9+\/=]+/);
+ const logo=treffer?`<img src="${treffer[0]}" style="width:170px;height:auto">`:`<div style="font-size:24px;font-weight:bold;color:#523223">GLOBAL HOME</div>`;
  const ort=e.ort||e.gemeinde||"", projekt=e.projekt||e.titel||"";
  const adrZeilen=[k.name,...String(k.adresse||"").split(",").map(x=>x.trim()).filter(Boolean)].map(esc).join("<br>");
- const T=sp==="fr"?{
-  betreff:`Votre projet de construction à ${esc(ort)}`,
-  anrede:"Madame, Monsieur,",
+ const T=sp==="fr"?{betreff:`Votre projet de construction à ${esc(ort)}`,anrede:"Madame, Monsieur,",
   a1:`Nous avons vu que vous prévoyez un projet de construction à ${esc(ort)} : <b>${esc(projekt)}</b>.`,
   a2:"Nous sommes Global Home, une entreprise familiale de Biel/Bienne spécialisée dans les travaux de peinture, de plâtrerie et de rénovation. Nous serions heureux de vous soumettre une offre sans engagement pour les travaux de peinture et de plâtrerie de votre projet, en règle générale sous 48 heures.",
-  a3:"Appelez-nous simplement au 032 342 06 06 ou écrivez-nous à info@globalhome.ch.",
-  gruss:"Avec nos meilleures salutations"
- }:{
-  betreff:`Ihr Bauprojekt in ${esc(ort)}`,
-  anrede:mehrerePersonen(k.name)?"Guten Tag":`Guten Tag ${esc(k.name)}`,
+  a3:"Appelez-nous simplement au 032 342 06 06 ou écrivez-nous à info@globalhome.ch.",gruss:"Avec nos meilleures salutations"}
+ :{betreff:`Ihr Bauprojekt in ${esc(ort)}`,anrede:mehrerePersonen(k.name)?"Guten Tag":`Guten Tag ${esc(k.name)}`,
   a1:`Wir haben gesehen, dass Sie in ${esc(ort)} ein Bauprojekt planen: <b>${esc(projekt)}</b>.`,
   a2:"Wir sind Global Home, ein Familienbetrieb aus Biel/Bienne für Maler- und Gipserarbeiten sowie Renovationen. Gerne offerieren wir Ihnen die Maler- und Gipserarbeiten für Ihr Projekt – unverbindlich und in der Regel innert 48 Stunden.",
-  a3:"Rufen Sie uns einfach an unter 032 342 06 06 oder schreiben Sie an info@globalhome.ch.",
-  gruss:"Freundliche Grüsse"
- };
+  a3:"Rufen Sie uns einfach an unter 032 342 06 06 oder schreiben Sie an info@globalhome.ch.",gruss:"Freundliche Grüsse"};
  const doc=`<!DOCTYPE html><html lang="${sp}"><head><meta charset="utf-8"><title>Brief ${esc(k.name)}</title>
 <style>@page{size:A4;margin:0}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#2b2b2b;font-size:11pt;line-height:1.5}
 .seite{position:relative;width:210mm;height:297mm;box-sizing:border-box;padding:18mm 20mm 20mm 25mm}
-.absender{font-size:8.5pt;color:#6b5a50;margin-top:6mm}
-.empf{position:absolute;left:120mm;top:50mm;width:75mm;font-size:11pt;line-height:1.4}
-.datum{position:absolute;left:120mm;top:90mm;font-size:10pt}
-.text{position:absolute;left:25mm;right:20mm;top:105mm}
-h3{font-size:12pt;margin:0 0 8mm}p{margin:0 0 4mm}
-.fuss{position:absolute;left:25mm;right:20mm;bottom:14mm;border-top:1px solid #e6dad1;padding-top:3mm;font-size:8.5pt;color:#8a7a70}
-.knopf{position:fixed;top:10px;right:10px;padding:10px 16px;background:#523223;color:#fff;border:0;border-radius:8px;font-size:14px}
-@media print{.knopf{display:none}}</style></head><body>
+.absender{font-size:8.5pt;color:#6b5a50;margin-top:6mm}.empf{position:absolute;left:120mm;top:50mm;width:75mm;font-size:11pt;line-height:1.4}
+.datum{position:absolute;left:120mm;top:90mm;font-size:10pt}.text{position:absolute;left:25mm;right:20mm;top:105mm}
+h3{font-size:12pt;margin:0 0 8mm}p{margin:0 0 4mm}.fuss{position:absolute;left:25mm;right:20mm;bottom:14mm;border-top:1px solid #e6dad1;padding-top:3mm;font-size:8.5pt;color:#8a7a70}
+.knopf{position:fixed;top:10px;right:10px;padding:10px 16px;background:#523223;color:#fff;border:0;border-radius:8px;font-size:14px}@media print{.knopf{display:none}}</style></head><body>
 <button class="knopf" onclick="window.print()">Drucken / als PDF speichern</button>
 <div class="seite">${logo}<div class="absender">Global Home · Tiefenmattweg 32 · 2503 Biel/Bienne</div>
 <div class="empf">${adrZeilen}</div><div class="datum">${datum}</div>
 <div class="text"><h3>${T.betreff}</h3><p>${T.anrede}</p><p>${T.a1}</p><p>${T.a2}</p><p>${T.a3}</p>
 <p style="margin-top:8mm">${T.gruss}</p><p style="margin-top:12mm"><b>Ryan Balmer</b><br>Global Home</p></div>
-<div class="fuss">Global Home · Tiefenmattweg 32 · 2503 Biel/Bienne · Tel. 032 342 06 06 · info@globalhome.ch · www.globalhome.ch</div>
-</div></body></html>`;
+<div class="fuss">Global Home · Tiefenmattweg 32 · 2503 Biel/Bienne · Tel. 032 342 06 06 · info@globalhome.ch · www.globalhome.ch</div></div></body></html>`;
  const w=window.open("","_blank");
  if(!w){melde("Bitte Pop-ups für diese Seite erlauben");return false}
- w.document.open();w.document.write(doc);w.document.close();
- return true;
+ w.document.open();w.document.write(doc);w.document.close();return true;
 }
-function bauKarte(e,i){
- const sp=["de","fr","beide"].includes(e.sprache)?e.sprache:"de";
- const ort=e.ort||e.gemeinde||"";
- let k=`<div class="card"><h2>${esc(e.projekt||e.titel)} <span class="badge">${esc(e.status)}</span></h2>
-  <div class="meta">${esc(e.gemeinde)}${e.kanton?" ("+esc(e.kanton)+")":""} · publiziert ${datumCH(e.publiziert)}${e.frist?` · <span class="${fristBald(e.frist)?"frist-bald":""}">Einsprachefrist ${datumCH(e.frist)}</span>`:""}</div>`;
- if(e.bauort)k+=`<div class="meta">Bauort: ${esc(e.bauort)}</div>`;
- if(e.beschrieb)k+=`<div class="beschrieb">${esc(e.beschrieb.slice(0,300))}</div>`;
 
- if(bauMail===e.id){
-  const vs=VORSCHAU&&VORSCHAU["bau_"+sp];
-  k+=`<div class="vorschau"><b>Mail an ${esc(e.empfaenger)}</b>
-   <label>E-Mail-Adresse</label><input id="b_email" value="${esc(e.email)}" placeholder="z.B. info@firma.ch">
-   ${(()=>{const c=(e.kontakte||[]).find(x=>x.name===e.empfaenger)||{};return `<a class="k-link" style="margin:0 0 10px" href="${esc(sucheLink(e.empfaenger,c.adresse))}" target="_blank" rel="noopener">🔍 Mail-Adresse im Internet suchen</a>`})()}
-   <label>Projekt (steht so in der Mail)</label><input id="b_projekt" value="${esc(e.projekt||e.titel)}">
-   <label>Ort</label><input id="b_ort" value="${esc(ort)}">
-   <label>Sprache</label><select id="b_sprache">${["de","fr","beide"].map(s=>`<option value="${s}"${sp===s?" selected":""}>${SPRACHNAME[s]}</option>`).join("")}</select>
-   ${vs?`<div><b>Betreff:</b> ${esc(bauEinsetzen(vs.betreff,e,false))}</div>`:""}</div>`;
-  if(vs){
-   const key="bau|"+e.id;
-   k+=`<button class="grau voll" data-a="bauansehen" data-i="${i}">${offen.has(key)?"Mail schliessen":"Mail ansehen"}</button>`;
-   if(offen.has(key))k+=`<iframe class="mail" sandbox="allow-same-origin" srcdoc="${esc(bauEinsetzen(vs.html,e,true))}" onload="try{this.style.height=(this.contentDocument.documentElement.scrollHeight+10)+'px'}catch(e){}"></iframe>`;
-  }
-  k+=`<div class="knoepfe"><button class="ok" data-a="baufreigeben" data-i="${i}">Senden (freigeben)</button><button class="grau" data-a="bauabbrechen">Abbrechen</button></div></div>`;
-  return k;
+/* ---------- Klicks ---------- */
+async function aktion(b){
+ const a=b.dataset.a, id=b.dataset.id;
+ if(a==="auf"){const key=b.dataset.key;offen.has(key)?offen.delete(key):offen.add(key);zeige();return}
+ if(a==="ab"){schreib("gh_token","");token="";document.getElementById("nav").style.display="none";zeigeLogin();return}
+ if(a==="ansehen"){
+  const typ=b.dataset.typ,o=finde(typ,id);if(!o)return;
+  const vs=vorlage(typ,o,b.dataset.art||((o.status==="gesendet"||o.status==="nachgefasst")?"nachfass":"erst"));
+  if(!vs){melde("Vorschau wird gerade erstellt – bitte später nochmals");return}
+  blattDaten={...vs,an:o.email||o.firma||o.empfaenger};zeigeBlatt();return;
  }
-
- const kontakte=e.kontakte||[];
- if(kontakte.length){
-  k+=kontakte.map((c,ci)=>`<div class="kontakt"><div class="k-name">${esc(c.name)} <span class="badge">${c.typ==="firma"?"Firma":"Privat"}</span></div>
-   <div class="meta" style="margin:2px 0 0">${esc(c.rolle)}${c.adresse?" · "+esc(c.adresse):""}</div>
-   ${c.typ==="firma"?(c.email?`<div class="meta" style="margin:2px 0 0">✉ ${esc(c.email)}${c.website?` · <a href="${esc(c.website)}" target="_blank" rel="noopener">Website</a>`:""}</div>`:`<div class="meta" style="margin:2px 0 0">Mail-Adresse nicht automatisch gefunden</div><a class="k-link" href="${esc(sucheLink(c.name,c.adresse))}" target="_blank" rel="noopener">🔍 Im Internet suchen</a>`):""}
-   ${["neu","gemerkt"].includes(e.status)?(c.typ==="firma"
-     ?`<button class="k-knopf ok" data-a="baumail" data-i="${i}" data-k="${ci}">Mail an diese Firma</button>`
-     :`<button class="k-knopf edit" data-a="baubrief" data-i="${i}" data-k="${ci}">Brief drucken</button>`):""}
-  </div>`).join("");
- }else{
-  k+=`<div class="meta">Keine Beteiligten gefunden – Details im PDF der Radar-Mail.</div>`;
- }
- if(e.status==="freigegeben")k+=`<div class="info">Mail an <b>${esc(e.empfaenger)}</b> (${esc(e.email)}) geht beim nächsten Versand raus</div>`;
- if(e.status==="gesendet")k+=`<div class="info">Mail an <b>${esc(e.empfaenger)}</b> gesendet am <b>${datumCH(e.datum)}</b></div>`;
- if(e.status==="brief")k+=`<div class="info">Brief an <b>${esc(e.empfaenger)}</b> erstellt am <b>${datumCH(e.datum)}</b></div>`;
- if(e.notiz)k+=`<div class="meta">Notiz: ${esc(e.notiz)}</div>`;
-
- if(e.status==="neu")k+=`<div class="knoepfe"><button class="edit" data-a="baumerken" data-i="${i}">Merken</button><button class="nein" data-a="baunein" data-i="${i}">Nein</button></div>`;
- else if(e.status==="gemerkt")k+=`<div class="knoepfe"><button class="ok" data-a="bauerledigt" data-i="${i}">Erledigt</button><button class="nein" data-a="baunein" data-i="${i}">Nein</button></div>`;
- else if(e.status==="freigegeben")k+=`<div class="knoepfe"><button class="grau" data-a="bauzurueck" data-i="${i}">Nicht senden (zurück)</button></div>`;
- else if(["gesendet","brief"].includes(e.status))k+=`<div class="knoepfe"><button class="ok" data-a="bauerledigt" data-i="${i}">Erledigt</button></div>`;
- return k+`</div>`;
-}
-function zeigeBau(){
- const zahl=g=>bau.filter(e=>bauGruppe(e.status)===g).length;
- let h=`<div class="tabs">`+Object.keys(BAU_NAMEN).map(k=>`<button data-bautab="${k}" class="${k===bauAnsicht?"on":""}">${BAU_NAMEN[k]}${k!=="alle"?" ("+zahl(k)+")":""}</button>`).join("")+`</div>`;
- const liste=bau.map((e,i)=>({e,i})).filter(x=>bauAnsicht==="alle"||bauGruppe(x.e.status)===bauAnsicht);
- if(!bau.length)h+=`<div class="hinweis">Noch keine Baugesuche. Sie kommen ab dem nächsten Radar-Lauf (Mo–Fr ca. 6:15).</div>`;
- else if(!liste.length)h+=`<div class="hinweis">Nichts in dieser Liste.</div>`;
- for(const {e,i} of liste)h+=bauKarte(e,i);
- return h;
-}
-function zeige(){
- document.getElementById("untertitel").textContent=modus==="bau"?"Baugesuche bearbeiten":modus==="nf"?"Neue Firmen anschreiben":modus==="partner"?"Partner-Firmen anschreiben":"Verwaltungen anschreiben";
- const umschalter=`<div class="modus"><button data-modus="verwaltungen" class="${modus==="verwaltungen"?"on":""}">Verwaltungen</button><button data-modus="bau" class="${modus==="bau"?"on":""}">Baugesuche</button><button data-modus="nf" class="${modus==="nf"?"on":""}">Neue Firmen</button><button data-modus="partner" class="${modus==="partner"?"on":""}">Partner</button></div>`;
- const fuss=`<div class="hinweis"><button class="grau" data-a="neu">Neu laden</button> <button class="grau" data-a="ab">Abmelden</button></div>`;
- if(modus==="bau"){app.innerHTML=umschalter+zeigeBau()+fuss;return}
- if(modus==="nf"){app.innerHTML=umschalter+zeigeNf()+fuss;return}
- if(modus==="partner"){app.innerHTML=umschalter+zeigePartner()+fuss;return}
- zeigeVerwaltungen(umschalter);
-}
-function zeigeVerwaltungen(umschalter){
- const zahl=s=>zeilen.filter(o=>o.status===s).length;
- let h=umschalter+`<div class="tabs">`+Object.keys(NAMEN).map(k=>`<button data-tab="${k}" class="${k===ansicht?"on":""}">${NAMEN[k]}${k!=="alle"?" ("+zahl(k)+")":""}</button>`).join("")+`</div>`;
- const liste=zeilen.map((o,i)=>({o,i})).filter(x=>ansicht==="alle"||x.o.status===ansicht);
- if(!liste.length)h+=`<div class="hinweis">Nichts in dieser Liste.</div>`;
- for(const {o,i} of liste)h+=karte(o,i);
- h+=`<div class="hinweis"><button class="grau" data-a="neu">Neu laden</button> <button class="grau" data-a="ab">Abmelden</button></div>`;
- app.innerHTML=h;
-}
-
-app.addEventListener("click",async e=>{
- const b=e.target.closest("button");if(!b||b.id==="los")return;
- if(b.dataset.modus){modus=b.dataset.modus;schreib("modus",modus);bauMail=null;bearbeite=null;zeige();return}
- if(b.dataset.tab){ansicht=b.dataset.tab;bearbeite=null;zeige();return}
- if(b.dataset.bautab){bauAnsicht=b.dataset.bautab;bauMail=null;zeige();return}
- if(b.dataset.nftab){nfAnsicht=b.dataset.nftab;zeige();return}
- if(b.dataset.ptab){pAnsicht=b.dataset.ptab;zeige();return}
- if(b.dataset.a&&/^p[a-z]/.test(b.dataset.a)){await pKlick(b);return}
- if(b.dataset.a&&b.dataset.a.startsWith("nf")){await nfKlick(b);return}
- if(b.dataset.a&&b.dataset.a.startsWith("bau")){await bauKlick(b);return}
- const a=b.dataset.a,o=zeilen[b.dataset.i];
+ if(a==="pneu"){pNeu=!pNeu;zeige();return}
+ if(a==="pneuzu"){pNeu=false;zeige();return}
+ if(a==="babbrechen"){bauMail=null;zeige();return}
+ if(a==="bmail"){const e=finde("b",id),c=(e.kontakte||[])[b.dataset.k];e.empfaenger=c?c.name:"";if(c&&c.email&&!e.email)e.email=c.email;bauMail=id;zeige();return}
+ b.disabled=true;
  try{
-  if(a==="neu"){await laden();await bauLaden();await nfLaden();await pLaden();await vorschauLaden();melde("Aktualisiert")}
-  else if(a==="ab"){schreib("gh_token","");token="";zeigeLogin();return}
-  else if(a==="ansehen"){const key=o.firma+"|"+b.dataset.art;offen.has(key)?offen.delete(key):offen.add(key)}
-  else if(a==="sprache"){if(b.dataset.s===sprache(o))return;b.disabled=true;await aendern(o.firma,x=>{x.sprache=b.dataset.s},"Sprache: "+o.firma);melde("Sprache: "+SPRACHNAME[b.dataset.s])}
-  else if(a==="edit"){bearbeite=o.firma}
-  else if(a==="abbrechen"){bearbeite=null}
-  else if(a==="senden"){b.disabled=true;await aendern(o.firma,x=>{x.status="freigegeben"},"Freigegeben: "+o.firma);melde("Freigegeben ✓")}
-  else if(a==="nein"){if(!confirm(o.firma+" nicht anschreiben?"))return;b.disabled=true;await aendern(o.firma,x=>{x.status="abgelehnt"},"Abgelehnt: "+o.firma);melde("Wird nicht angeschrieben")}
-  else if(a==="zurueck"){b.disabled=true;await aendern(o.firma,x=>{x.status="bereit"},"Zurück: "+o.firma);melde("Zurück in «Zu prüfen»")}
-  else if(a==="antwort"){b.disabled=true;await aendern(o.firma,x=>{x.status="antwort"},"Antwort erhalten: "+o.firma);melde("Antwort vermerkt ✓ – kein Nachfass-Mail")}
-  else if(a==="stop"){if(!confirm(o.firma+" will keine Mails mehr (STOP)?"))return;b.disabled=true;await aendern(o.firma,x=>{x.status="stop"},"STOP: "+o.firma);melde("STOP vermerkt – nie mehr anschreiben")}
-  else if(a==="kunde"){b.disabled=true;await aendern(o.firma,x=>{x.status="kunde"},"Neuer Kunde: "+o.firma);melde("Super – als Kunde vermerkt 🎉")}
-  else if(a==="speichern"){
-   const v={email:val("f_email"),sprache:val("f_sprache"),gebiet:val("f_gebiet"),notiz:val("f_notiz")};
-   b.disabled=true;
-   await aendern(o.firma,x=>{Object.assign(x,v);if(v.email&&["neu","keine_mail"].includes(x.status))x.status="bereit"},"Bearbeitet: "+o.firma);
-   bearbeite=null;melde("Gespeichert ✓");
+  switch(a){
+   case "sprache":{const typ=b.dataset.typ;await setze(typ,id,{sprache:b.dataset.s},"Sprache: "+id,false,"Sprache: "+SPRACHNAME[b.dataset.s]);break}
+   case "vsenden":await setze("v",id,{status:"freigegeben"},"Freigegeben: "+id,true,"Freigegeben ✓");break;
+   case "vnein":await setze("v",id,{status:"abgelehnt"},"Abgelehnt: "+id,true,"Wird nicht angeschrieben");break;
+   case "vzurueck":await setze("v",id,{status:"bereit"},"Zurück: "+id,false,"Zurück bei «Zu prüfen»");break;
+   case "vantwort":await setze("v",id,{status:"antwort"},"Antwort erhalten: "+id,true,"Antwort vermerkt ✓");break;
+   case "vstop":if(!confirm(id+" will keine Mails mehr (STOP)?")){b.disabled=false;return}await setze("v",id,{status:"stop"},"STOP: "+id,true,"STOP vermerkt");break;
+   case "vkunde":await setze("v",id,{status:"kunde"},"Neuer Kunde: "+id,true,"Super – neuer Kunde 🎉");break;
+   case "vspeichern":{
+    const v={email:wert("f_email_"+encodeURIComponent(id)),sprache:wert("f_sprache_"+encodeURIComponent(id)),gebiet:wert("f_gebiet_"+encodeURIComponent(id)),notiz:wert("f_notiz_"+encodeURIComponent(id))};
+    if(v.email&&!gueltig(v.email)){melde("Die E-Mail-Adresse stimmt nicht");b.disabled=false;return}
+    await aendern("v",id,o=>{Object.assign(o,v);if(v.email&&["neu","keine_mail"].includes(o.status))o.status="bereit"},"Bearbeitet: "+id);
+    offen.delete("v|"+id);melde("Gespeichert ✓");break}
+   case "nsenden":case "psenden":{
+    const typ=a[0], o=finde(typ,id), feld=wert("mail_"+id), email=feld!==null?feld:o.email;
+    if(!gueltig(email)){offen.add(typ+"|"+id);zeige();melde("Bitte zuerst die Mail-Adresse eintragen");setTimeout(()=>{const f=document.getElementById("mail_"+id);if(f)f.focus()},50);return}
+    const felder={email,status:"freigegeben"};const g=wert("gebiet_"+id);if(typ==="p"&&g)felder.gebiet=g;
+    await setze(typ,id,felder,"Freigegeben: "+o.firma,true,"Freigegeben ✓ – geht "+naechsterVersand()+" raus");offen.delete(typ+"|"+id);break}
+   case "nnein":await setze("n",id,{status:"nein"},"Neue Firma: nein",true,"Weggelegt");break;
+   case "nzurueck":await setze("n",id,{status:"neu"},"Neue Firma: zurück",false,"Zurück bei «Neu»");break;
+   case "pnein":await setze("p",id,{status:"nein"},"Partner: nein",true,"Weggelegt");break;
+   case "pzurueck":await setze("p",id,{status:"neu"},"Partner: zurück",false,"Zurück bei «Zu prüfen»");break;
+   case "pantwort":await setze("p",id,{status:"antwort"},"Partner Antwort",true,"Antwort vermerkt ✓");break;
+   case "pstop":{const o=finde("p",id);if(!confirm(o.firma+" will keine Mails mehr (STOP)?")){b.disabled=false;return}await setze("p",id,{status:"stop"},"Partner STOP",true,"STOP vermerkt");break}
+   case "pkunde":await setze("p",id,{status:"kunde"},"Partner Kunde",true,"Super – neuer Kunde 🎉");break;
+   case "pneuspeichern":{
+    const firma=wert("pn_firma");if(!firma){melde("Bitte einen Firmennamen eingeben");b.disabled=false;return}
+    const email=wert("pn_email");if(email&&!gueltig(email)){melde("Die E-Mail-Adresse stimmt nicht");b.disabled=false;return}
+    const neu={id:"p-"+firma.toLowerCase().replace(/[^a-z0-9]/g,""),firma,art:wert("pn_art"),strasse:wert("pn_strasse"),plz:wert("pn_plz"),ort:wert("pn_ort"),
+     website:wert("pn_website"),email,sprache:wert("pn_sprache"),gebiet:wert("pn_gebiet"),quelle:"von Hand eingetragen",rolle:"",status:"neu",notiz:wert("pn_notiz"),datum:"",aufgenommen:heuteIso()};
+    for(let v=0;v<2;v++){
+     await pLaden();
+     if(partner.some(x=>x.id===neu.id)){melde("Diese Firma ist schon in der Liste");b.disabled=false;return}
+     partner.unshift(neu);
+     try{await LISTEN.p.speichern("Partner hinzugefügt: "+firma);break}catch(err){if(err.status!==409||v===1)throw err}
+    }
+    pNeu=false;ansicht.partner="neu";melde("Gespeichert ✓");break}
+   case "bmerken":await setze("b",id,{status:"gemerkt"},"Baugesuch gemerkt",true,"Gemerkt ☆");break;
+   case "bnein":await setze("b",id,{status:"nein"},"Baugesuch: nein",true,"Weggelegt");break;
+   case "berledigt":await setze("b",id,{status:"erledigt"},"Baugesuch erledigt",true,"Erledigt ✓");break;
+   case "bzurueck":await setze("b",id,{status:"gemerkt"},"Baugesuch: nicht senden",false,"Zurück bei «Gemerkt»");break;
+   case "bfreigeben":{
+    const v={email:wert("b_email"),projekt:wert("b_projekt"),ort:wert("b_ort"),sprache:wert("b_sprache")};
+    if(!gueltig(v.email)){melde("Bitte eine gültige E-Mail-Adresse eingeben");b.disabled=false;return}
+    const empf=finde("b",id).empfaenger;
+    await aendern("b",id,x=>{Object.assign(x,v);x.empfaenger=empf;x.status="freigegeben"},"Baugesuch-Mail freigegeben: "+empf);
+    bauMail=null;melde("Freigegeben ✓ – geht "+naechsterVersand()+" raus");break}
+   case "bbrief":{
+    const e=finde("b",id),c=(e.kontakte||[])[b.dataset.k];if(!c||!briefOeffnen(e,c)){b.disabled=false;return}
+    if(confirm("Brief an "+c.name+" als erstellt markieren?"))await setze("b",id,{status:"brief",empfaenger:c.name,datum:heuteIso()},"Brief erstellt: "+c.name,false,"Brief vermerkt ✓");
+    break}
   }
   zeige();
  }catch(err){melde("Fehler: "+err.message);b.disabled=false}
+}
+
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("button");if(!b||b.id==="los"||b.id==="toastknopf"||b.id==="neuladen"||b.closest("#schicht"))return;
+ if(b.dataset.modus){modus=b.dataset.modus;schreib("modus",modus);suche="";artFilter="";bauMail=null;pNeu=false;window.scrollTo(0,0);zeige();return}
+ if(b.dataset.sprung){const [m,t]=b.dataset.sprung.split(":");modus=m;ansicht[m]=t;schreib("modus",m);suche="";artFilter="";window.scrollTo(0,0);zeige();return}
+ if(b.dataset.tab){ansicht[modus]=b.dataset.tab;bauMail=null;zeige();return}
+ if(b.dataset.art!==undefined&&!b.dataset.a){artFilter=b.dataset.art;zeige();return}
+ if(b.dataset.a)await aktion(b);
+});
+document.addEventListener("input",e=>{
+ if(e.target.id!=="suchfeld")return;
+ suche=e.target.value;const pos=e.target.selectionStart;
+ app.innerHTML=leiste()+liste();
+ const f=document.getElementById("suchfeld");f.focus();try{f.setSelectionRange(pos,pos)}catch(x){}
+});
+document.getElementById("toastknopf").addEventListener("click",async()=>{
+ if(!rueck)return;const r=rueck;rueck=null;document.getElementById("toast").style.display="none";
+ try{await aendern(r.typ,r.id,o=>Object.assign(o,r.vorher),"Rückgängig");melde("Rückgängig gemacht");zeige()}
+ catch(err){melde("Fehler: "+err.message)}
+});
+document.getElementById("neuladen").addEventListener("click",async()=>{
+ if(!token)return;
+ try{await allesLaden();melde("Aktualisiert");zeige()}catch(err){melde("Fehler: "+err.message)}
 });
 
-async function bauKlick(b){
- const a=b.dataset.a,e=bau[b.dataset.i];
- try{
-  if(a==="bauansehen"){const key="bau|"+e.id;offen.has(key)?offen.delete(key):offen.add(key)}
-  else if(a==="bauabbrechen"){bauMail=null}
-  else if(a==="baumerken"){b.disabled=true;await bauAendern(e.id,x=>{x.status="gemerkt"},"Baugesuch gemerkt");melde("Gemerkt ✓")}
-  else if(a==="baunein"){b.disabled=true;await bauAendern(e.id,x=>{x.status="nein"},"Baugesuch: nein");melde("Weggelegt")}
-  else if(a==="bauerledigt"){b.disabled=true;await bauAendern(e.id,x=>{x.status="erledigt"},"Baugesuch erledigt");melde("Erledigt ✓")}
-  else if(a==="bauzurueck"){b.disabled=true;await bauAendern(e.id,x=>{x.status="gemerkt"},"Baugesuch: nicht senden");melde("Zurück bei «Gemerkt»")}
-  else if(a==="baumail"){
-   const c=(e.kontakte||[])[b.dataset.k];
-   e.empfaenger=c?c.name:"";
-   if(c&&c.email&&!e.email)e.email=c.email;
-   bauMail=e.id;
-  }
-  else if(a==="baufreigeben"){
-   const v={email:val("b_email"),projekt:val("b_projekt"),ort:val("b_ort"),sprache:val("b_sprache")};
-   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)){melde("Bitte eine gültige E-Mail-Adresse eingeben");return}
-   const empf=e.empfaenger;
-   b.disabled=true;
-   await bauAendern(e.id,x=>{Object.assign(x,v);x.empfaenger=empf;x.status="freigegeben"},"Baugesuch-Mail freigegeben: "+empf);
-   bauMail=null;melde("Freigegeben ✓ – geht beim nächsten Versand raus");
-  }
-  else if(a==="baubrief"){
-   const c=(e.kontakte||[])[b.dataset.k];
-   if(!c)return;
-   if(!briefOeffnen(e,c))return;
-   if(confirm("Brief an "+c.name+" als erstellt markieren?")){
-    const heute=new Date();const iso=`${heute.getFullYear()}-${zwei(heute.getMonth()+1)}-${zwei(heute.getDate())}`;
-    await bauAendern(e.id,x=>{x.status="brief";x.empfaenger=c.name;x.datum=iso},"Brief erstellt: "+c.name);
-    melde("Brief vermerkt ✓");
-   }
-  }
-  zeige();
- }catch(err){melde("Fehler: "+err.message);b.disabled=false}
+function zeigeLogin(){
+ document.getElementById("nav").style.display="none";
+ app.innerHTML=`<div class="karte login"><h3 style="margin:0 0 6px">Anmelden</h3><div class="unter">Gib einmal deinen GitHub-Schlüssel ein (beginnt mit github_pat_). Er wird nur auf diesem Gerät gespeichert.</div>
+ <label>Schlüssel</label><input id="tok" type="password" placeholder="github_pat_..."><div class="knoepfe"><button class="k haupt" id="los">Anmelden</button></div></div>`;
+ document.getElementById("los").onclick=async()=>{
+  token=wert("tok");
+  try{await allesLaden();schreib("gh_token",token);zeige()}
+  catch(e){melde(e.status===401?"Schlüssel ungültig":"Fehler: "+e.message)}
+ };
 }
 
 (async()=>{
- modus=["bau","nf","partner"].includes(lies("modus"))?lies("modus"):"verwaltungen";
+ modus="start";
  token=lies("gh_token");
  if(!token)return zeigeLogin();
- try{await laden();await bauLaden();await nfLaden();await pLaden();await vorschauLaden();zeige()}catch(e){zeigeLogin();melde("Bitte neu anmelden")}
+ app.innerHTML=`<div class="leer-hinweis">Wird geladen …</div>`;
+ try{await allesLaden();zeige()}catch(e){zeigeLogin();melde("Bitte neu anmelden")}
 })();
 </script>
 </body>

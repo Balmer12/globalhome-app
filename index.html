@@ -36,7 +36,8 @@ label{font-size:13px;color:#6b5a50}
 .hinweis{text-align:center;color:#6b5a50;padding:24px 10px}
 .badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:#efe6df;color:#523223;font-weight:normal}
 .modus{display:flex;gap:0;margin:4px 0 6px;border:1px solid #523223;border-radius:10px;overflow:hidden}
-.modus button{flex:1;padding:10px 4px;border:0;background:#fff;color:#523223;font-size:15px;font-weight:600}
+.modus{flex-wrap:wrap}
+.modus button{flex:1 1 22%;padding:10px 4px;border:0;background:#fff;color:#523223;font-size:14px;font-weight:600}
 .modus button.on{background:#523223;color:#fff}
 .kontakt{border:1px solid #e6dad1;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:14px}
 .kontakt .k-name{font-weight:600}
@@ -70,6 +71,10 @@ const NF_DATEI="neufirmen.json";
 const NF_NAMEN={neu:"Neu",freigegeben:"Freigegeben",gesendet:"Gesendet",nein:"Weggelegt",alle:"Alle"};
 const NF_ART={lokal:"Laden / Lokal",bau:"Architekt / Bau",verwaltung:"Immobilien / Verwaltung"};
 let nf=[],shaNf="",nfAnsicht="neu";
+const P_DATEI="partner.json";
+const P_NAMEN={neu:"Zu prüfen",freigegeben:"Freigegeben",gesendet:"Gesendet",nachgefasst:"Nachgefasst",antwort:"Antworten",alle:"Alle"};
+const P_ART={architekt:"Architekt / Planer",gu:"Generalunternehmer",schreiner:"Schreinerei",bau:"Bau / Handwerk",andere:"Andere Firma"};
+let partner=[],shaP="",pAnsicht="neu",pNeu=false;
 
 function lies(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}
 function schreib(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
@@ -206,6 +211,133 @@ async function nfKlick(b){
   zeige();
  }catch(err){melde("Fehler: "+err.message);b.disabled=false}
 }
+async function pLaden(){
+ try{const d=await api(P_DATEI,"GET");shaP=d.sha;partner=JSON.parse(b64zuText(d.content)||"[]")}
+ catch(e){if(e.status===404){partner=[];shaP=""}else throw e}
+}
+async function pSpeichern(fn,nachricht){
+ for(let v=0;v<2;v++){
+  await pLaden();
+  fn(partner);
+  const body={message:nachricht,content:textZuB64(JSON.stringify(partner,null,1)+"\n")};
+  if(shaP)body.sha=shaP;
+  try{const d=await api(P_DATEI,"PUT",body);shaP=d.content.sha;return}
+  catch(err){if(err.status!==409||v===1)throw err}
+ }
+}
+async function pAendern(id,fn,nachricht){
+ await pSpeichern(liste=>{const e=liste.find(x=>x.id===id);if(!e)throw new Error("Firma nicht gefunden");fn(e)},nachricht);
+}
+function pVorlage(e,art){
+ if(!VORSCHAU)return null;
+ const sp=sprache(e);
+ return VORSCHAU[(art==="nachfass"?"partner_nf_":"partner_")+sp];
+}
+function pKnopfAnsehen(e,i,art,text){
+ const key="p|"+e.id+"|"+art;
+ return `<button class="grau voll" data-a="pansehen" data-art="${art}" data-i="${i}">${offen.has(key)?text+" schliessen":text+" ansehen"}</button>`;
+}
+function pFenster(e,art){
+ const key="p|"+e.id+"|"+art, vs=pVorlage(e,art);
+ if(!offen.has(key)||!vs)return "";
+ return `<iframe class="mail" sandbox="allow-same-origin" srcdoc="${esc(einsetzen(vs.html,e.firma,gebiet(e),true))}" onload="try{this.style.height=(this.contentDocument.documentElement.scrollHeight+10)+'px'}catch(e){}"></iframe>`;
+}
+function pKarte(e,i){
+ const sp=sprache(e), g=gebiet(e), st=e.status;
+ const adresse=[e.strasse,[e.plz,e.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+ const nfPhase=(st==="gesendet"||st==="nachgefasst");
+ let k=`<div class="card"><h2>${esc(e.firma)} <span class="badge">${esc(P_ART[e.art]||e.art||"")}</span></h2>
+  <div class="meta">${esc(adresse)}${e.quelle?" · "+esc(e.quelle):""}</div>`;
+ if(st==="gesendet"&&e.datum)k+=`<div class="info">Erste Mail gesendet am <b>${datumCH(e.datum)}</b> · Nachfass-Mail geht automatisch ab <b>${plusTage(e.datum,NACHFASS_TAGE)}</b> raus</div>`;
+ if(st==="nachgefasst"&&e.datum)k+=`<div class="info">Nachfass-Mail gesendet am <b>${datumCH(e.datum)}</b> · danach kommt nichts mehr</div>`;
+ if(st==="antwort")k+=`<div class="info">Hat geantwortet – wird nicht mehr automatisch angeschrieben</div>`;
+ if(st==="stop")k+=`<div class="info">Will keine Mails – wird nie mehr angeschrieben</div>`;
+ if(st==="kunde")k+=`<div class="info">Ist Kunde 🎉</div>`;
+ if(st==="freigegeben")k+=`<div class="info">Mail geht beim nächsten Versand raus (Mo–Fr 8:37)</div>`;
+ const vs=pVorlage(e,nfPhase?"nachfass":"erst");
+ if(st==="neu"){
+  k+=`<div class="vorschau"><label>E-Mail-Adresse</label><input id="p_email_${i}" value="${esc(e.email)}" placeholder="z.B. info@firma.ch">
+   ${e.website?`<a class="k-link" style="margin:0 6px 10px 0" href="${esc(/^https?:/.test(e.website)?e.website:"https://"+e.website)}" target="_blank" rel="noopener">Website</a>`:""}<a class="k-link" style="margin:0 0 10px" href="${esc(sucheLink(e.firma,adresse))}" target="_blank" rel="noopener">🔍 Mail-Adresse im Internet suchen</a>
+   <label>Gebiet</label><select id="p_gebiet_${i}">${["biel","seeland","bern","jura","solothurn"].map(x=>`<option${g===x?" selected":""}>${x}</option>`).join("")}</select>
+   ${vs?`<div><b>Betreff:</b> ${esc(einsetzen(vs.betreff,e.firma,g,false))}</div>`:""}
+   <div class="sprachen">${["de","fr","beide"].map(s=>`<button class="${s===sp?"on":""}" data-a="psprache" data-s="${s}" data-i="${i}">${SPRACHKURZ[s]}</button>`).join("")}</div></div>`;
+ }else if(e.email){
+  k+=`<div class="vorschau"><b>An:</b> ${esc(e.email)}<br><b>Sprache:</b> ${SPRACHNAME[sp]}${vs?`<br><b>${nfPhase?"Betreff Nachfass":"Betreff"}:</b> ${esc(einsetzen(vs.betreff,e.firma,g,false))}`:""}</div>`;
+ }
+ if(VORSCHAU){
+  if(nfPhase){k+=`<div class="ansichten">${pKnopfAnsehen(e,i,"erst","Erste Mail")}${pKnopfAnsehen(e,i,"nachfass","Nachfass")}</div>`+pFenster(e,"erst")+pFenster(e,"nachfass")}
+  else k+=pKnopfAnsehen(e,i,"erst","Mail")+pFenster(e,"erst");
+ }
+ if(e.notiz)k+=`<div class="meta">Notiz: ${esc(e.notiz)}</div>`;
+ if(st==="neu")k+=`<div class="knoepfe"><button class="ok" data-a="psenden" data-i="${i}">Senden</button><button class="nein" data-a="pnein" data-i="${i}">Nein</button></div>`;
+ else if(st==="freigegeben")k+=`<div class="knoepfe"><button class="grau" data-a="pzurueck" data-i="${i}">Nicht senden (zurück)</button></div>`;
+ else if(nfPhase)k+=`<div class="knoepfe"><button class="ok" data-a="pantwort" data-i="${i}">Antwort erhalten</button><button class="nein" data-a="pstop" data-i="${i}">STOP</button></div>`;
+ else if(st==="antwort")k+=`<div class="knoepfe"><button class="ok" data-a="pkunde" data-i="${i}">Ist jetzt Kunde</button></div>`;
+ else if(st==="nein")k+=`<div class="knoepfe"><button class="grau" data-a="pzurueck" data-i="${i}">Doch anschauen (zurück)</button></div>`;
+ return k+`</div>`;
+}
+function pFormular(){
+ return `<div class="card"><h2>Firma hinzufügen</h2>
+  <label>Firmenname</label><input id="pn_firma" placeholder="z.B. Muster Architektur AG">
+  <label>Art</label><select id="pn_art">${Object.keys(P_ART).map(a=>`<option value="${a}">${P_ART[a]}</option>`).join("")}</select>
+  <label>Strasse</label><input id="pn_strasse">
+  <label>PLZ</label><input id="pn_plz" inputmode="numeric">
+  <label>Ort</label><input id="pn_ort">
+  <label>E-Mail</label><input id="pn_email" placeholder="info@firma.ch">
+  <label>Website</label><input id="pn_website" placeholder="www.firma.ch">
+  <label>Sprache</label><select id="pn_sprache">${["de","fr","beide"].map(s=>`<option value="${s}">${SPRACHNAME[s]}</option>`).join("")}</select>
+  <label>Gebiet</label><select id="pn_gebiet">${["biel","seeland","bern","jura","solothurn"].map(x=>`<option>${x}</option>`).join("")}</select>
+  <label>Notiz</label><input id="pn_notiz">
+  <div class="knoepfe"><button class="ok" data-a="pneuspeichern">Speichern</button><button class="grau" data-a="pneuabbrechen">Abbrechen</button></div></div>`;
+}
+function zeigePartner(){
+ const zahl=g=>partner.filter(e=>e.status===g).length;
+ let h=`<div class="tabs">`+Object.keys(P_NAMEN).map(k=>`<button data-ptab="${k}" class="${k===pAnsicht?"on":""}">${P_NAMEN[k]}${k!=="alle"?" ("+zahl(k)+")":""}</button>`).join("")+`</div>`;
+ h+=pNeu?pFormular():`<button class="grau voll" data-a="pneu">+ Firma hinzufügen</button>`;
+ const liste=partner.map((e,i)=>({e,i})).filter(x=>pAnsicht==="alle"||x.e.status===pAnsicht);
+ if(!partner.length)h+=`<div class="hinweis">Noch keine Partner-Firmen. Sie werden ab dem nächsten Lauf automatisch aus den Baugesuchen gesammelt (Mo–Fr ca. 7:07).</div>`;
+ else if(!liste.length)h+=`<div class="hinweis">Nichts in dieser Liste.</div>`;
+ for(const {e,i} of liste)h+=pKarte(e,i);
+ return h;
+}
+async function pKlick(b){
+ const a=b.dataset.a,e=partner[b.dataset.i];
+ try{
+  if(a==="pansehen"){const key="p|"+e.id+"|"+b.dataset.art;offen.has(key)?offen.delete(key):offen.add(key)}
+  else if(a==="pneu"){pNeu=true}
+  else if(a==="pneuabbrechen"){pNeu=false}
+  else if(a==="pneuspeichern"){
+   const firma=val("pn_firma");
+   if(!firma){melde("Bitte einen Firmennamen eingeben");return}
+   const email=val("pn_email");
+   if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){melde("E-Mail-Adresse stimmt nicht");return}
+   const id="p-"+firma.toLowerCase().replace(/[^a-z0-9]/g,"");
+   const heute=new Date();const iso=`${heute.getFullYear()}-${zwei(heute.getMonth()+1)}-${zwei(heute.getDate())}`;
+   b.disabled=true;
+   await pSpeichern(liste=>{
+    if(liste.some(x=>x.id===id))throw new Error("Diese Firma ist schon in der Liste");
+    liste.unshift({id,firma,art:val("pn_art"),strasse:val("pn_strasse"),plz:val("pn_plz"),ort:val("pn_ort"),
+     website:val("pn_website"),email,sprache:val("pn_sprache"),gebiet:val("pn_gebiet"),quelle:"von Hand eingetragen",
+     rolle:"",status:"neu",notiz:val("pn_notiz"),datum:"",aufgenommen:iso});
+   },"Partner hinzugefügt: "+firma);
+   pNeu=false;pAnsicht="neu";melde("Gespeichert ✓");
+  }
+  else if(a==="psprache"){if(b.dataset.s===sprache(e))return;b.disabled=true;await pAendern(e.id,x=>{x.sprache=b.dataset.s},"Sprache: "+e.firma);melde("Sprache: "+SPRACHNAME[b.dataset.s])}
+  else if(a==="psenden"){
+   const email=val("p_email_"+b.dataset.i), g=val("p_gebiet_"+b.dataset.i);
+   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){melde("Bitte zuerst eine gültige E-Mail-Adresse eingeben");return}
+   b.disabled=true;
+   await pAendern(e.id,x=>{x.email=email;x.gebiet=g;x.status="freigegeben"},"Partner freigegeben: "+e.firma);
+   melde("Freigegeben ✓ – geht beim nächsten Versand raus");
+  }
+  else if(a==="pnein"){b.disabled=true;await pAendern(e.id,x=>{x.status="nein"},"Partner: nein");melde("Weggelegt")}
+  else if(a==="pzurueck"){b.disabled=true;await pAendern(e.id,x=>{x.status="neu"},"Partner: zurück");melde("Zurück bei «Zu prüfen»")}
+  else if(a==="pantwort"){b.disabled=true;await pAendern(e.id,x=>{x.status="antwort"},"Partner Antwort: "+e.firma);melde("Antwort vermerkt ✓ – kein Nachfass-Mail")}
+  else if(a==="pstop"){if(!confirm(e.firma+" will keine Mails mehr (STOP)?"))return;b.disabled=true;await pAendern(e.id,x=>{x.status="stop"},"Partner STOP: "+e.firma);melde("STOP vermerkt")}
+  else if(a==="pkunde"){b.disabled=true;await pAendern(e.id,x=>{x.status="kunde"},"Partner Kunde: "+e.firma);melde("Super – als Kunde vermerkt 🎉")}
+  zeige();
+ }catch(err){melde("Fehler: "+err.message);b.disabled=false}
+}
 function sucheLink(name,adresse){
  const ort=String(adresse||"").split(",").pop().trim();
  const q=[name,ort,"kontakt e-mail"].filter(Boolean).join(" ");
@@ -239,7 +371,7 @@ function zeigeLogin(){
  <input id="tok" type="password" placeholder="github_pat_..."><div class="knoepfe"><button class="ok" id="los">Anmelden</button></div></div>`;
  document.getElementById("los").onclick=async()=>{
   token=val("tok");
-  try{await laden();schreib("gh_token",token);await bauLaden();await nfLaden();await vorschauLaden();zeige()}
+  try{await laden();schreib("gh_token",token);await bauLaden();await nfLaden();await pLaden();await vorschauLaden();zeige()}
   catch(e){melde(e.status===401?"Schlüssel ungültig":"Fehler: "+e.message)}
  };
 }
@@ -408,11 +540,12 @@ function zeigeBau(){
  return h;
 }
 function zeige(){
- document.getElementById("untertitel").textContent=modus==="bau"?"Baugesuche bearbeiten":modus==="nf"?"Neue Firmen anschreiben":"Verwaltungen anschreiben";
- const umschalter=`<div class="modus"><button data-modus="verwaltungen" class="${modus==="verwaltungen"?"on":""}">Verwaltungen</button><button data-modus="bau" class="${modus==="bau"?"on":""}">Baugesuche</button><button data-modus="nf" class="${modus==="nf"?"on":""}">Neue Firmen</button></div>`;
+ document.getElementById("untertitel").textContent=modus==="bau"?"Baugesuche bearbeiten":modus==="nf"?"Neue Firmen anschreiben":modus==="partner"?"Partner-Firmen anschreiben":"Verwaltungen anschreiben";
+ const umschalter=`<div class="modus"><button data-modus="verwaltungen" class="${modus==="verwaltungen"?"on":""}">Verwaltungen</button><button data-modus="bau" class="${modus==="bau"?"on":""}">Baugesuche</button><button data-modus="nf" class="${modus==="nf"?"on":""}">Neue Firmen</button><button data-modus="partner" class="${modus==="partner"?"on":""}">Partner</button></div>`;
  const fuss=`<div class="hinweis"><button class="grau" data-a="neu">Neu laden</button> <button class="grau" data-a="ab">Abmelden</button></div>`;
  if(modus==="bau"){app.innerHTML=umschalter+zeigeBau()+fuss;return}
  if(modus==="nf"){app.innerHTML=umschalter+zeigeNf()+fuss;return}
+ if(modus==="partner"){app.innerHTML=umschalter+zeigePartner()+fuss;return}
  zeigeVerwaltungen(umschalter);
 }
 function zeigeVerwaltungen(umschalter){
@@ -431,11 +564,13 @@ app.addEventListener("click",async e=>{
  if(b.dataset.tab){ansicht=b.dataset.tab;bearbeite=null;zeige();return}
  if(b.dataset.bautab){bauAnsicht=b.dataset.bautab;bauMail=null;zeige();return}
  if(b.dataset.nftab){nfAnsicht=b.dataset.nftab;zeige();return}
+ if(b.dataset.ptab){pAnsicht=b.dataset.ptab;zeige();return}
+ if(b.dataset.a&&/^p[a-z]/.test(b.dataset.a)){await pKlick(b);return}
  if(b.dataset.a&&b.dataset.a.startsWith("nf")){await nfKlick(b);return}
  if(b.dataset.a&&b.dataset.a.startsWith("bau")){await bauKlick(b);return}
  const a=b.dataset.a,o=zeilen[b.dataset.i];
  try{
-  if(a==="neu"){await laden();await bauLaden();await nfLaden();await vorschauLaden();melde("Aktualisiert")}
+  if(a==="neu"){await laden();await bauLaden();await nfLaden();await pLaden();await vorschauLaden();melde("Aktualisiert")}
   else if(a==="ab"){schreib("gh_token","");token="";zeigeLogin();return}
   else if(a==="ansehen"){const key=o.firma+"|"+b.dataset.art;offen.has(key)?offen.delete(key):offen.add(key)}
   else if(a==="sprache"){if(b.dataset.s===sprache(o))return;b.disabled=true;await aendern(o.firma,x=>{x.sprache=b.dataset.s},"Sprache: "+o.firma);melde("Sprache: "+SPRACHNAME[b.dataset.s])}
@@ -495,10 +630,10 @@ async function bauKlick(b){
 }
 
 (async()=>{
- modus=["bau","nf"].includes(lies("modus"))?lies("modus"):"verwaltungen";
+ modus=["bau","nf","partner"].includes(lies("modus"))?lies("modus"):"verwaltungen";
  token=lies("gh_token");
  if(!token)return zeigeLogin();
- try{await laden();await bauLaden();await nfLaden();await vorschauLaden();zeige()}catch(e){zeigeLogin();melde("Bitte neu anmelden")}
+ try{await laden();await bauLaden();await nfLaden();await pLaden();await vorschauLaden();zeige()}catch(e){zeigeLogin();melde("Bitte neu anmelden")}
 })();
 </script>
 </body>

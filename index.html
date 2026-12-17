@@ -170,7 +170,7 @@ const TABS={
  nf:{neu:"Neu",freigegeben:"Freigegeben",gesendet:"Gesendet",nein:"Weggelegt",alle:"Alle"},
  partner:{neu:"Zu prüfen",freigegeben:"Freigegeben",gesendet:"Gesendet",nachgefasst:"Nachgefasst",antwort:"Antworten",nein:"Weggelegt",alle:"Alle"}};
 const NF_ART={lokal:"Laden / Lokal",bau:"Architekt / Bau",verwaltung:"Immobilien"};
-const P_ART={architekt:"Architekt / Planer",gu:"Generalunternehmer",schreiner:"Schreinerei",bau:"Bau / Handwerk",andere:"Andere Firma"};
+const P_ART={architekt:"Architekt / Planer",gu:"Generalunternehmer",schreiner:"Schreinerei",bau:"Bau / Handwerk",gemeinde:"Gemeinde",andere:"Andere Firma"};
 const STATUS_NAME={bereit:"zu prüfen",neu:"neu",keine_mail:"ohne Mail",freigegeben:"freigegeben",gesendet:"gesendet",nachgefasst:"nachgefasst",antwort:"Antwort",stop:"STOP",kunde:"Kunde",abgelehnt:"abgelehnt",gesperrt:"gesperrt",nein:"weggelegt",gemerkt:"gemerkt",brief:"Brief",erledigt:"erledigt"};
 const BAU_DATEI="baugesuche.json", NF_DATEI="neufirmen.json", P_DATEI="partner.json";
 const ICON={
@@ -304,7 +304,7 @@ function vorlage(typ,o,art){
  if(!VORSCHAU)return null;
  const sp=sprache(o);let v,ein;
  if(typ==="v"){v=VORSCHAU[(art==="nachfass"?"nachfass_":"")+sp];ein=m=>s=>einsetzenRegion(s,o.firma,gebiet(o),m)}
- else if(typ==="p"){v=VORSCHAU[(art==="nachfass"?"partner_nf_":"partner_")+sp];ein=m=>s=>einsetzenRegion(s,o.firma,gebiet(o),m)}
+ else if(typ==="p"){const g=o.art==="gemeinde";v=VORSCHAU[(art==="nachfass"?(g?"gemeinde_nf_":"partner_nf_"):(g?"gemeinde_":"partner_"))+sp];ein=m=>s=>einsetzenRegion(s,o.firma,gebiet(o),m)}
  else if(typ==="n"){v=VORSCHAU["nf_"+(["bau","verwaltung"].includes(o.art)?o.art:"lokal")+"_"+sp];ein=m=>s=>einsetzenOrt(s,o.firma,o.ort,m)}
  else {v=VORSCHAU["bau_"+sp];ein=m=>s=>einsetzenBau(s,o,m)}
  if(!v)return null;

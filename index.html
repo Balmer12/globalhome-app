@@ -326,7 +326,7 @@ function zahlen(){
  const z=(l,st)=>l.filter(x=>x.status===st).length;
  return {
   v:z(zeilen,"bereit"),b:z(bau,"neu"),n:z(nf,"neu"),p:z(partner,"neu"),
-  frei:Math.min(z(zeilen,"freigegeben"),5)+Math.min(z(bau,"freigegeben"),5)+Math.min(z(nf,"freigegeben"),5)+Math.min(z(partner,"freigegeben"),5),
+  frei:Math.min(z(zeilen,"freigegeben"),10)+Math.min(z(bau,"freigegeben"),5)+Math.min(z(nf,"freigegeben"),5)+Math.min(z(partner,"freigegeben"),5),
   antwort:z(zeilen,"antwort")+z(partner,"antwort"),
   gesendet:[zeilen,bau,nf,partner].reduce((s,l)=>s+l.filter(x=>["gesendet","nachgefasst","antwort","kunde","stop"].includes(x.status)).length,0),
   kunden:z(zeilen,"kunde")+z(partner,"kunde")};

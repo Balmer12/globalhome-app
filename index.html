@@ -26,7 +26,7 @@ header .rund{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:
 main{max-width:720px;margin:0 auto;padding:12px 12px calc(96px + env(safe-area-inset-bottom))}
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--linie);display:flex;justify-content:center;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
 nav .innen{display:flex;width:100%;max-width:720px}
-nav button{flex:1;border:0;background:none;padding:8px 2px 7px;color:var(--grau);font-size:11px;position:relative}
+nav button{flex:1;border:0;background:none;padding:8px 1px 7px;color:var(--grau);font-size:10.5px;position:relative;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 nav button .sym{display:block;font-size:20px;line-height:24px}
 nav button.on{color:var(--braun);font-weight:700}
 nav button.on .sym{transform:scale(1.1)}
@@ -102,7 +102,9 @@ nav button .sym .ic{width:22px;height:22px}
 .kachel .sym .ic,.band .sym .ic{width:24px;height:24px}
 .kachel .sym{display:inline-flex;width:40px;height:40px;border-radius:12px;align-items:center;justify-content:center}
 .f-v{border-left:4px solid #9a6a48}.f-b{border-left:4px solid #3a73b0}.f-n{border-left:4px solid #3f8f45}.f-p{border-left:4px solid #d0802a}
-.s-v{background:#f3e9e1;color:#7a4a2c}.s-b{background:#e5eef8;color:#2a5a8f}.s-n{background:#e6f2e3;color:#2f6f34}.s-p{background:#fbeedd;color:#9a5a14}
+nav .lang{display:none}
+@media (min-width:980px){nav .lang{display:inline}nav .kurz{display:none}}.f-o{border-left:4px solid #2f7f86}
+.s-v{background:#f3e9e1;color:#7a4a2c}.s-b{background:#e5eef8;color:#2a5a8f}.s-n{background:#e6f2e3;color:#2f6f34}.s-p{background:#fbeedd;color:#9a5a14}.s-o{background:#e1f1f2;color:#1f6168}
 .kopf h3{font-size:17px}
 .knoepfe{justify-content:flex-end}
 .k{display:inline-flex;align-items:center;justify-content:center;gap:6px}
@@ -210,8 +212,11 @@ const BEREICHE={
  verwaltungen:{name:"Verwaltung",sym:"🏢",titel:"Verwaltungen"},
  bau:{name:"Baugesuche",sym:"🏗",titel:"Baugesuche"},
  nf:{name:"Neue Firmen",sym:"✨",titel:"Neue Firmen"},
- partner:{name:"Partner",sym:"🤝",titel:"Partner"}};
+ partner:{name:"Partner",sym:"🤝",titel:"Partner"},
+ objekte:{name:"Objekte",sym:"",titel:"Mietobjekte"}};
+const KURZNAME={start:"Start",verwaltungen:"Verwaltung",bau:"Bau",nf:"Firmen",partner:"Partner",objekte:"Objekte"};
 const TABS={
+ objekte:{neu:"Neu",freigegeben:"Freigegeben",gesendet:"Gesendet",nein:"Weggelegt",alle:"Alle"},
  verwaltungen:{bereit:"Zu prüfen",freigegeben:"Freigegeben",gesendet:"Gesendet",nachgefasst:"Nachgefasst",gespraech:"Im Gespräch",kunde:"Aufträge",ohne:"Ohne Mail",alle:"Alle"},
  bau:{neu:"Neu",gemerkt:"Gemerkt",freigegeben:"Freigegeben",erledigt:"Erledigt",alle:"Alle"},
  nf:{neu:"Neu",freigegeben:"Freigegeben",gesendet:"Gesendet",nein:"Weggelegt",alle:"Alle"},
@@ -248,29 +253,30 @@ const ICON={
  pokal:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M12 13v4M8.5 21h7M10 17h4M16 5h3v1.5A3.5 3.5 0 0 1 15.6 10M8 5H5v1.5A3.5 3.5 0 0 0 8.4 10"/>',
  brief:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/>',
  handy:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
+ objekte:'<path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/><circle cx="12" cy="13.5" r="2.2"/><path d="M12 15.7V19"/>',
  ab:'<path d="M9 5H5v14h4"/><path d="M15 8l4 4-4 4M19 12H9"/>',
  blitz:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
  undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
  liste:'<rect x="3" y="4" width="5" height="5" rx="1"/><path d="M11 6.5h10"/><rect x="3" y="14" width="5" height="5" rx="1"/><path d="M11 16.5h10"/>'};
 function ic(n){return `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]||""}</svg>`}
-const FARBE={verwaltungen:"v",bau:"b",nf:"n",partner:"p"};
+const FARBE={verwaltungen:"v",bau:"b",nf:"n",partner:"p",objekte:"o"};
 
 const app=document.getElementById("app");
 let token="",kopf=[],zeilen=[],sha="",VORSCHAU=null;
-let bau=[],shaBau="",nf=[],shaNf="",partner=[],shaP="";
+let bau=[],shaBau="",nf=[],shaNf="",partner=[],shaP="",objekte=[],shaO="";
 let modus="start",suche="",artFilter="",bauMail=null,pNeu=false;
-const ansicht={verwaltungen:"bereit",bau:"neu",nf:"neu",partner:"neu"};
+const ansicht={verwaltungen:"bereit",bau:"neu",nf:"neu",partner:"neu",objekte:"neu"};
 const offen=new Set();
 let rueck=null;
-const TYP={verwaltungen:"v",bau:"b",nf:"n",partner:"p"};
-const LIMIT={v:10,b:5,n:5,p:10};
-const FOKUS_STATUS={v:"bereit",n:"neu",p:"neu",b:"neu"};
+const TYP={verwaltungen:"v",bau:"b",nf:"n",partner:"p",objekte:"o"};
+const LIMIT={v:10,b:5,n:5,p:10,o:5};
+const FOKUS_STATUS={v:"bereit",n:"neu",p:"neu",b:"neu",o:"neu"};
 const GEBIET_NAME={biel:"Biel",seeland:"Seeland",jura:"Berner Jura",solothurn:"Solothurn",bern:"Bern"};
 const GEBIET_RANG={biel:0,seeland:1,jura:2,solothurn:3,bern:4};
 const SEITE=60;
 let gebietFilter="",anzeigeMax=SEITE,waehlen=false,fokus=null,planCache=null;
 const auswahl=new Set();
-const offeneOps={v:[],b:[],n:[],p:[]};
+const offeneOps={v:[],b:[],n:[],p:[],o:[]};
 let speicherTimer=null,speichertGerade=false,speicherFehler=false,statusZeit=null;
 
 function lies(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}
@@ -312,7 +318,7 @@ function datumAusIso(s){const [y,m,d]=s.split("-").map(Number);return new Date(y
 function versandPlan(){
  if(planCache)return planCache;
  const plan=new Map(),heute=heuteIso();
- for(const typ of ["v","b","n","p"]){
+ for(const typ of ["v","b","n","p","o"]){
   const L=LISTEN[typ],l=L.liste();
   const frei=l.filter(x=>x.status==="freigegeben"&&gueltig(x.email));
   const nachfass=(typ==="v"||typ==="p")?l.filter(x=>x.status==="gesendet"&&gueltig(x.email)&&/^\d{4}-\d{2}-\d{2}$/.test(x.datum||""))
@@ -369,13 +375,15 @@ async function vorschauLaden(){
  const roh=VORSCHAU&&VORSCHAU.de?VORSCHAU.de.html:"";const t=roh.match(/data:image\/png;base64,[A-Za-z0-9+\/=]+/);
  if(t){const img=document.getElementById("logo");img.src=t[0];img.style.display="block";appSymbol(t[0])}
 }
-async function allesLaden(){await laden();await Promise.all([bauLaden(),nfLaden(),pLaden(),vorschauLaden()]);for(const t of Object.keys(offeneOps))wendeAn(t)}
+async function oLaden(){const r=await jsonLaden("objekte.json");objekte=r.liste;shaO=r.sha}
+async function allesLaden(){await laden();await Promise.all([bauLaden(),nfLaden(),pLaden(),oLaden(),vorschauLaden()]);for(const t of Object.keys(offeneOps))wendeAn(t)}
 
 const LISTEN={
  v:{laden:laden,liste:()=>zeilen,id:o=>o.firma,speichern:async n=>{const d=await api(DATEI,"PUT",{message:n,content:textZuB64(alsText()),sha});sha=d.content.sha}},
  b:{laden:bauLaden,liste:()=>bau,id:o=>o.id,speichern:async n=>{const body={message:n,content:textZuB64(JSON.stringify(bau,null,1)+"\n")};if(shaBau)body.sha=shaBau;const d=await api(BAU_DATEI,"PUT",body);shaBau=d.content.sha}},
  n:{laden:nfLaden,liste:()=>nf,id:o=>o.id,speichern:async n=>{const body={message:n,content:textZuB64(JSON.stringify(nf,null,1)+"\n")};if(shaNf)body.sha=shaNf;const d=await api(NF_DATEI,"PUT",body);shaNf=d.content.sha}},
- p:{laden:pLaden,liste:()=>partner,id:o=>o.id,speichern:async n=>{const body={message:n,content:textZuB64(JSON.stringify(partner,null,1)+"\n")};if(shaP)body.sha=shaP;const d=await api(P_DATEI,"PUT",body);shaP=d.content.sha}}};
+ p:{laden:pLaden,liste:()=>partner,id:o=>o.id,speichern:async n=>{const body={message:n,content:textZuB64(JSON.stringify(partner,null,1)+"\n")};if(shaP)body.sha=shaP;const d=await api(P_DATEI,"PUT",body);shaP=d.content.sha}},
+ o:{laden:oLaden,liste:()=>objekte,id:o=>o.id,speichern:async n=>{const body={message:n,content:textZuB64(JSON.stringify(objekte,null,1)+"\n")};if(shaO)body.sha=shaO;const d=await api("objekte.json","PUT",body);shaO=d.content.sha}}};
 
 /* ---------- Speichern im Hintergrund ---------- */
 function anzahlOffen(){return Object.values(offeneOps).reduce((s,a)=>s+a.length,0)}
@@ -442,12 +450,29 @@ function einsetzenRegion(s,firma,g,m){return String(s).split("@@FIRMA@@").join(m
 function einsetzenOrt(s,firma,ort,m){return String(s).split("@@FIRMA@@").join(m(firma||"")).split("@@ORT@@").join(m(ort||""))}
 function einsetzenBau(s,e,m){return String(s).split("@@PROJEKT@@").join(m(e.projekt||e.titel||"")).split("@@ORT@@").join(m(e.ort||e.gemeinde||""))}
 const ohne=x=>x;
+function objektText(o,sp){
+ const z=(o.zimmer||"").trim(),str=(o.strasse||"").trim(),ort=(o.ort||"").trim();
+ if(sp==="fr"){const wo=[str,ort].filter(Boolean).join(", ");return (z?`l'appartement de ${z.replace(".",",")} pièces`:"un logement")+(wo?` (${wo})`:"")}
+ return (z?`die ${z}-Zimmer-Wohnung`:"eine Wohnung")+(str?` an der ${str}`:"")+(ort?` in ${ort}`:"");
+}
+function kurzText(o,sp){const str=(o.strasse||"").trim(),ort=(o.ort||"").trim();return sp==="fr"?(str||(ort?"à "+ort:"")):(str?"an der "+str:(ort?"in "+ort:""))}
+function einsetzenObjekt(s,o,m){
+ // erst Deutsch, die zweite Stelle (Version française) bekommt den französischen Text
+ let t=einsetzenRegion(s,o.firma,gebiet(o),m);
+ const ersetze=(x,platz,de,fr)=>{const i=x.indexOf(platz),j=x.indexOf(platz,i+1);if(i<0)return x;
+  if(j<0)return x.split(platz).join(sprache(o)==="fr"?fr:de);
+  return x.slice(0,i)+de+x.slice(i+platz.length,j)+fr+x.slice(j+platz.length).split(platz).join(fr)};
+ t=ersetze(t,"@@OBJEKT@@",m(objektText(o,"de")),m(objektText(o,"fr")));
+ t=ersetze(t,"@@KURZ@@",m(kurzText(o,"de")),m(kurzText(o,"fr")));
+ return t;
+}
 function vorlage(typ,o,art){
  if(!VORSCHAU)return null;
  const sp=sprache(o);let v,ein;
  if(typ==="v"){v=VORSCHAU[(art==="nachfass"?"nachfass_":"")+sp];ein=m=>s=>einsetzenRegion(s,o.firma,gebiet(o),m)}
  else if(typ==="p"){const g=o.art==="gemeinde";v=VORSCHAU[(art==="nachfass"?(g?"gemeinde_nf_":"partner_nf_"):(g?"gemeinde_":"partner_"))+sp];ein=m=>s=>einsetzenRegion(s,o.firma,gebiet(o),m)}
  else if(typ==="n"){v=VORSCHAU["nf_"+(["bau","verwaltung"].includes(o.art)?o.art:"lokal")+"_"+sp];ein=m=>s=>einsetzenOrt(s,o.firma,o.ort,m)}
+ else if(typ==="o"){v=VORSCHAU["objekt_"+sp];ein=m=>s=>einsetzenObjekt(s,o,m)}
  else {v=VORSCHAU["bau_"+sp];ein=m=>s=>einsetzenBau(s,o,m)}
  if(!v)return null;
  return {betreff:ein(ohne)(v.betreff),html:ein(esc)(v.html)};
@@ -467,7 +492,7 @@ document.getElementById("schicht").addEventListener("click",e=>{
 function zahlen(){
  const z=(l,st)=>l.filter(x=>x.status===st).length;
  return {
-  v:z(zeilen,"bereit"),b:z(bau,"neu"),n:z(nf,"neu"),p:z(partner,"neu"),
+  v:z(zeilen,"bereit"),b:z(bau,"neu"),n:z(nf,"neu"),p:z(partner,"neu"),o:z(objekte,"neu"),
   frei:Math.min(z(zeilen,"freigegeben"),10)+Math.min(z(bau,"freigegeben"),5)+Math.min(z(nf,"freigegeben"),5)+Math.min(z(partner,"freigegeben"),5),
   antwort:z(zeilen,"antwort")+z(partner,"antwort"),
   gespraech:[zeilen,partner].reduce((s,l)=>s+l.filter(x=>GESPRAECH.includes(x.status)).length,0),
@@ -527,6 +552,15 @@ function fokusKarte(typ,o){
  if(typ==="p")pillen.push(P_ART[o.art]||o.art||"Firma");
  if(typ!=="b"&&o.gebiet)pillen.push(GEBIET_NAME[o.gebiet]||o.gebiet);
  h+=pillen.map(x=>`<span class="pille">${esc(x)}</span> `).join("");
+ if(typ==="o"){
+  h+=`<h2>${esc(oTitel(o))}</h2><div class="unter">${esc([o.plz,o.ort].filter(Boolean).join(" "))}</div>`;
+  h+=zeile("verwaltungen",`<b>${esc(o.firma)}</b>`+(o.kunde?` <span class="pille gruen">Kunde – lieber anrufen</span>`:""));
+  h+=zeile("mail",`<b>${esc(o.email)}</b>`);
+  if(o.titel)h+=zeile("notiz",esc(o.titel));
+  if(o.url)h+=zeile("web",`<a href="${esc(webLink(o.url))}" target="_blank" rel="noopener">Inserat auf der Website ansehen</a>`);
+  h+=`<div class="sprachen" role="group" aria-label="Sprache der Mail">${["de","fr","beide"].map(s=>`<button class="${s===sprache(o)?"on":""}" data-f="sprache" data-s="${s}">${SPRACHKURZ[s]}</button>`).join("")}</div>`;
+  return h;
+ }
  if(typ==="b"){
   h+=`<h2>${esc(o.projekt||o.titel)}</h2><div class="unter">${esc(o.gemeinde)} · publiziert ${datumCH(o.publiziert)}${o.frist?` · <span class="${fristBald(o.frist)?"frist":""}">Frist ${datumCH(o.frist)}</span>`:""}</div>`;
   if(o.bauort)h+=zeile("ort",esc(o.bauort));
@@ -585,6 +619,7 @@ async function fokusAktion(dir,schonRaus){
  let felder=null;
  if(dir==="rechts"){
   if(typ==="b")felder={status:"gemerkt"};
+  else if(typ==="o"&&o.kunde){melde("Ist schon Kunde – lieber kurz anrufen");return}
   else{
    const f=document.getElementById("fmail");let email=o.email;if(f&&f.value.trim())email=f.value.trim();
    if(!gueltig(email)){melde("Bitte zuerst eine gültige Mail-Adresse eintragen");if(k){k.style.transform="";k.classList.remove("wackeln");void k.offsetWidth;k.classList.add("wackeln")}if(f)f.focus();return}
@@ -656,8 +691,8 @@ fokusEl.addEventListener("touchend",()=>{
 });
 function zeigeNav(){
  const n=document.getElementById("nav");n.style.display="flex";
- const z=zahlen();const anz={verwaltungen:z.v,bau:z.b,nf:z.n,partner:z.p};
- document.getElementById("navinnen").innerHTML=Object.keys(BEREICHE).map(k=>`<button data-modus="${k}" class="${k===modus?"on":""}"><span class="sym">${ic(k)}</span>${BEREICHE[k].name}${anz[k]?`<span class="zahl">${anz[k]>99?"99+":anz[k]}</span>`:""}</button>`).join("");
+ const z=zahlen();const anz={verwaltungen:z.v,bau:z.b,nf:z.n,partner:z.p,objekte:z.o};
+ document.getElementById("navinnen").innerHTML=Object.keys(BEREICHE).map(k=>`<button data-modus="${k}" class="${k===modus?"on":""}"><span class="sym">${ic(k)}</span><span class="lang">${BEREICHE[k].name}</span><span class="kurz">${KURZNAME[k]}</span>${anz[k]?`<span class="zahl">${anz[k]>99?"99+":anz[k]}</span>`:""}</button>`).join("");
 }
 function montag(d){const t=new Date(d);const tag=(t.getDay()+6)%7;t.setDate(t.getDate()-tag);t.setHours(0,0,0,0);return t}
 function isoVon(d){return `${d.getFullYear()}-${zwei(d.getMonth()+1)}-${zwei(d.getDate())}`}
@@ -686,6 +721,7 @@ function startSeite(){
   ${kachel("bau","neu",z.b,"Baugesuche")}
   ${kachel("nf","neu",z.n,"Neue Firmen")}
   ${kachel("partner","neu",z.p,"Partner")}</div>`;
+ if(z.o)links+=`<button class="band" data-sprung="objekte:neu" style="margin-top:10px"><span class="sym s-o" style="display:inline-flex;width:40px;height:40px;border-radius:12px;align-items:center;justify-content:center">${ic("objekte")}</span><span><b>${z.o} ${z.o===1?"neues Mietobjekt":"neue Mietobjekte"}</b> bei Verwaltungen gefunden – passende Mail schicken</span></button>`;
  {const plan=[...versandPlan().values()];const erster=erstesVersandDatum();
   const naechste=plan.filter(d=>d.getTime()===erster.getTime()).length;const letzter=plan.length?new Date(Math.max(...plan)):null;
   links+=`<div class="abschnitt">Versand</div><div class="band ${plan.length?"gruen":""}"><span class="sym">${ic("senden")}</span><span>${plan.length?`<b>${naechste} ${naechste===1?"Mail geht":"Mails gehen"} ${tagText(erster)} raus</b>${plan.length>naechste?`<br><span style="color:var(--grau);font-size:13px">Alle ${plan.length} geplanten Mails sind bis ${tagText(letzter).replace("am ","")} verschickt</span>`:""}`:`Nichts freigegeben – nächster Versand ${tagText(erster)} um 8:37`}</span></div>`;}
@@ -701,7 +737,7 @@ function startSeite(){
   :`<b>iPhone:</b> in Safari unten auf «Teilen» tippen → «Zum Home-Bildschirm».<br><b>Android:</b> in Chrome oben rechts auf ⋮ → «Zum Startbildschirm hinzufügen».<div class="knoepfe" style="justify-content:flex-start"><button class="k" data-a="apptippzu">Ok, verstanden</button></div>`)+`</div>`;
  }
  rechts+=`<div class="abschnitt">Automatisch jeden Werktag</div><div class="karte" style="font-size:13.5px;line-height:1.9;color:#4a3a30">
-  6:47 Neue Firmen aus dem Handelsregister<br>7:07 Partner aus Baugesuchen sammeln<br>7:17 Baugesuche und Ausschreibungen<br>8:07 Antworten im Postfach erkennen<br>8:37 Versand der freigegebenen Mails</div>
+  6:47 Neue Firmen aus dem Handelsregister<br>7:07 Partner aus Baugesuchen sammeln<br>7:17 Baugesuche und Ausschreibungen<br>8:07 Antworten und unzustellbare Mails erkennen<br>8:37 Versand, danach eine Zusammenfassung an info@<br><span style="color:var(--grau)">Montag: Wochenbericht · Dienstag: Objekt-Radar · monatlich: neue Verwaltungen und Gemeinden</span></div>
   <div style="text-align:center;margin-top:16px"><button class="chip" data-a="ab">${ic("ab")} Abmelden</button></div>`;
  return `<div class="start"><div>${links}</div><div>${rechts}</div></div>`;
 }
@@ -713,8 +749,9 @@ function aktuelleListe(tabWahl){
   verwaltungen:o=>t==="alle"||(TAB_STATUS[t]?TAB_STATUS[t].includes(o.status):o.status===t),
   bau:e=>t==="alle"||(t==="erledigt"?TAB_STATUS.erledigt.includes(e.status):e.status===t),
   nf:e=>t==="alle"||e.status===t,
-  partner:e=>t==="alle"||(t==="gespraech"?GESPRAECH.includes(e.status):e.status===t)}[modus];
- const quelle={verwaltungen:zeilen,bau:bau,nf:nf,partner:partner}[modus];
+  partner:e=>t==="alle"||(t==="gespraech"?GESPRAECH.includes(e.status):e.status===t),
+  objekte:e=>t==="alle"||e.status===t}[modus];
+ const quelle={verwaltungen:zeilen,bau:bau,nf:nf,partner:partner,objekte:objekte}[modus];
  const q=suche.toLowerCase();
  return quelle.filter(passt).filter(e=>!artFilter||e.art===artFilter)
   .filter(e=>!q||[e.firma,e.ort,e.email,e.projekt,e.gemeinde,e.zweck,e.strasse,(e.kontakte||[]).map(k=>k.name).join(" ")].join(" ").toLowerCase().includes(q))
@@ -722,7 +759,7 @@ function aktuelleListe(tabWahl){
   .map((e,i)=>[e,i]).sort((a,b)=>modus==="bau"?a[1]-b[1]:((GEBIET_RANG[a[0].gebiet]??5)-(GEBIET_RANG[b[0].gebiet]??5))||a[1]-b[1]).map(x=>x[0]);
 }
 function leiste(){
- const quelle={verwaltungen:zeilen,bau:bau,nf:nf,partner:partner}[modus];
+ const quelle={verwaltungen:zeilen,bau:bau,nf:nf,partner:partner,objekte:objekte}[modus];
  const zaehle=k=>k==="alle"?quelle.length:(TAB_STATUS[k]&&!(modus==="bau"&&k!=="erledigt"))?quelle.filter(e=>TAB_STATUS[k].includes(e.status)).length:quelle.filter(e=>e.status===k).length;
  let h=`<div class="leiste"><div class="chips">`+Object.entries(TABS[modus]).map(([k,n])=>`<button class="chip ${ansicht[modus]===k?"on":""}" data-tab="${k}">${n} <span style="opacity:.7">${zaehle(k)}</span></button>`).join("")+`</div>`;
  const arten=modus==="nf"?NF_ART:modus==="partner"?P_ART:null;
@@ -742,11 +779,11 @@ function liste(){
  if(modus==="partner"&&pNeu)h+=partnerFormular();
  const l=aktuelleListe();
  if(!l.length){
-  const leer={verwaltungen:"Keine Verwaltungen in dieser Liste.",bau:"Keine Baugesuche in dieser Liste.",nf:"Keine neuen Firmen in dieser Liste.",partner:"Keine Partner in dieser Liste."}[modus];
+  const leer={verwaltungen:"Keine Verwaltungen in dieser Liste.",bau:"Keine Baugesuche in dieser Liste.",nf:"Keine neuen Firmen in dieser Liste.",partner:"Keine Partner in dieser Liste.",objekte:"Keine Mietobjekte in dieser Liste. Der Objekt-Radar schaut jeden Dienstag auf den Websites der Verwaltungen nach."}[modus];
   return h+`<div class="leer-hinweis"><span class="gross">${ic("ok")}</span>${suche||artFilter?"Nichts gefunden.":leer}</div>`;
  }
  if(istHandy()&&!lies("wischtipp")&&["bereit","neu"].includes(ansicht[modus]))h+=`<div class="tipp"><span style="flex:1">Tipp: Karte nach <b>rechts wischen</b> = ${modus==="bau"?"Merken":"Senden"}, nach <b>links</b> = Weglegen.</span><button data-a="wischtippzu">Ok</button></div>`;
- const fn={verwaltungen:vKarte,bau:bKarte,nf:nKarte,partner:pKarte}[modus];
+ const fn={verwaltungen:vKarte,bau:bKarte,nf:nKarte,partner:pKarte,objekte:oKarte}[modus];
  const typ=TYP[modus];
  h+=`<div class="liste">`+l.slice(0,anzeigeMax).map(e=>huelle(typ,e,fn(e))).join("")+`</div>`;
  if(l.length>anzeigeMax)h+=`<button class="mehr" data-a="mehr">Weitere ${Math.min(SEITE,l.length-anzeigeMax)} anzeigen <span style="color:var(--grau);font-weight:400">· noch ${l.length-anzeigeMax}</span></button>`;
@@ -754,7 +791,7 @@ function liste(){
 }
 
 /* ---------- Karten ---------- */
-const WISCHEN={v:{bereit:["vsenden","vnein"]},n:{neu:["nsenden","nnein"]},p:{neu:["psenden","pnein"]},b:{neu:["bmerken","bnein"]}};
+const WISCHEN={v:{bereit:["vsenden","vnein"]},n:{neu:["nsenden","nnein"]},p:{neu:["psenden","pnein"]},b:{neu:["bmerken","bnein"]},o:{neu:["osenden","onein"]}};
 function huelle(typ,e,html){
  const w=(WISCHEN[typ]||{})[e.status];const id=typ==="v"?e.firma:e.id;
  if(waehlen&&w){const key=typ+"|"+id;html=html.replace('<div class="kopf">',`<div class="kopf"><input type="checkbox" class="wahl" data-w="${esc(key)}" aria-label="Auswählen"${auswahl.has(key)?" checked":""}>`)}
@@ -805,6 +842,25 @@ function vKarte(o){
   }
   if(nachfassPhase&&VORSCHAU)k+=`<div class="knoepfe"><button class="k breit" data-a="ansehen" data-typ="v" data-id="${id}" data-art="erst">Erste Mail</button><button class="k breit" data-a="ansehen" data-typ="v" data-id="${id}" data-art="nachfass">Nachfass-Mail</button></div>`;
   k+=`<div class="links">${o.website?`<a href="${esc(webLink(o.website))}" target="_blank" rel="noopener">${ic("web")} Website</a>`:""}<a href="${esc(sucheLink(o.firma,o.ort))}" target="_blank" rel="noopener">${ic("suche")} Im Internet suchen</a></div></div>`;
+ }
+ return k+`</div>`;
+}
+function oTitel(e){return (e.zimmer?e.zimmer+"-Zimmer-Wohnung":"Wohnung")+(e.strasse?", "+e.strasse:"")}
+function oKarte(e){
+ const key="o|"+e.id,st=e.status,id=esc(e.id),sp=sprache(e);
+ let k=`<div class="karte f-o"><div class="kopf"><div class="wer"><h3>${esc(oTitel(e))} ${ansicht.objekte==="alle"?statusPille(st):""}</h3>
+  <div class="unter">${esc([e.plz,e.ort].filter(Boolean).join(" "))}${e.ort||e.plz?" · ":""}<b>${esc(e.firma)}</b> · ${SPRACHKURZ[sp]}${e.gefunden?" · gefunden "+datumCH(e.gefunden):""}</div></div>${aufKnopf(key)}</div>`;
+ if(e.kunde)k+=`<div class="info gruen">${ic("pokal")} Ist schon Kunde – lieber kurz anrufen</div>`;
+ k+=`<div class="mail">${ic("mail")} ${esc(e.email)}</div>`;
+ if(st==="freigegeben")k+=`<div class="info">${gehtRaus("o",e.id)}</div>`;
+ if(st==="gesendet")k+=`<div class="info gruen">Gesendet am <b>${datumCH(e.datum)}</b></div>`;
+ if(st==="neu")k+=`<div class="knoepfe">${e.kunde?"":`<button class="k haupt" data-a="osenden" data-id="${id}">${ic("senden")} Senden</button><button class="k sym" data-a="ansehen" data-typ="o" data-id="${id}" aria-label="Mail ansehen">${ic("auge")}</button>`}<button class="k sym rot" data-a="onein" data-id="${id}" aria-label="Weglegen">${ic("x")}</button></div>`;
+ else if(st==="freigegeben")k+=`<div class="knoepfe"><button class="k breit" data-a="ozurueck" data-id="${id}">Nicht senden</button><button class="k sym" data-a="ansehen" data-typ="o" data-id="${id}" aria-label="Mail ansehen">${ic("auge")}</button></div>`;
+ else if(st==="nein")k+=`<div class="knoepfe"><button class="k breit" data-a="ozurueck" data-id="${id}">Doch anschauen</button></div>`;
+ if(offen.has(key)){
+  k+=`<div class="details">`+(e.titel?`<div class="text">${esc(e.titel)}</div>`:"")+(st==="neu"?sprachKnoepfe("o",e.id,sp):"")+
+   `<div class="links">${e.url?`<a href="${esc(webLink(e.url))}" target="_blank" rel="noopener">${ic("web")} Inserat auf der Website</a>`:""}</div>
+   <div class="unter" style="margin-top:8px">Höchstens eine Objekt-Mail pro Verwaltung im Monat – weitere warten automatisch.</div></div>`;
  }
  return k+`</div>`;
 }
@@ -991,6 +1047,10 @@ async function aktion(b){
    case "pzurueck":await setze("p",id,{status:"neu"},"Partner: zurück",false,"Zurück bei «Zu prüfen»");break;
    case "pantwort":await setze("p",id,{status:"antwort"},"Partner Antwort",true,"Antwort vermerkt ✓");break;
    case "pstop":{const o=finde("p",id);if(!confirm(o.firma+" will keine Mails mehr (STOP)?")){b.disabled=false;return}await setze("p",id,{status:"stop"},"Partner STOP",true,"STOP vermerkt");break}
+   case "osenden":{const o=finde("o",id);if(o&&o.kunde){melde("Ist schon Kunde – lieber kurz anrufen");b.disabled=false;return}
+    setze("o",id,{status:"freigegeben"},"Objekt freigegeben",true,"Freigegeben ✓ – "+gehtRaus("o",id).toLowerCase());break}
+   case "onein":setze("o",id,{status:"nein"},"Objekt: nein",true,"Weggelegt");break;
+   case "ozurueck":setze("o",id,{status:"neu"},"Objekt: zurück",false,"Zurück bei «Neu»");break;
    case "pkunde":await setze("p",id,{status:"kunde"},"Partner Kunde",true,"Super – neuer Kunde 🎉");break;
    case "pneuspeichern":{
     const firma=wert("pn_firma");if(!firma){melde("Bitte einen Firmennamen eingeben");b.disabled=false;return}
@@ -1026,7 +1086,7 @@ async function aktion(b){
   zeige();
  }catch(err){melde("Fehler: "+err.message);b.disabled=false;if(b.wischen)zeige()}
 }
-const ENTSCHEID=["vsenden","vnein","nsenden","nnein","psenden","pnein","bmerken","bnein","berledigt","bfreigeben"];
+const ENTSCHEID=["osenden","onein","vsenden","vnein","nsenden","nnein","psenden","pnein","bmerken","bnein","berledigt","bfreigeben"];
 function warte(ms){return new Promise(r=>setTimeout(r,ms))}
 
 /* ---------- Wischen auf dem Handy ---------- */

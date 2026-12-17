@@ -121,6 +121,50 @@ nav button .sym .ic{width:22px;height:22px}
 .tipp{display:flex;gap:10px;align-items:center;background:#fff;border:1px dashed var(--linie);border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:13px;color:#4a3a30}
 .tipp button{border:0;background:var(--beige2);color:var(--braun);border-radius:10px;padding:6px 10px;font-weight:600}
 .liste{display:block}
+.status{font-size:12px;padding:5px 10px;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;white-space:nowrap}
+.status.fehler{background:#c62828}
+.werkzeug{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
+.k.prim{background:var(--braun);color:#fff}
+.k.klein{padding:8px 12px;font-size:13.5px;font-weight:600}
+.k.an{background:var(--braun2);color:#fff}
+.suche select{flex:0 0 auto;width:auto;border:1px solid var(--linie);border-radius:12px;padding:10px 8px;font-size:14px;background:#fff;color:var(--braun)}
+.wahl{width:22px;height:22px;accent-color:#523223;flex:0 0 auto;margin:5px 2px 0 0}
+#sammel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));background:#2b1a12;color:#fff;border-radius:16px;padding:8px 8px 8px 16px;display:none;gap:8px;align-items:center;z-index:35;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:94vw;font-size:14px}
+#sammel .k{padding:9px 12px;font-size:14px}
+.mehr{display:block;margin:14px auto 4px;border:1px solid var(--linie);background:#fff;color:var(--braun);border-radius:12px;padding:11px 18px;font-size:14px;font-weight:600}
+#fokus{position:fixed;inset:0;background:var(--beige);z-index:45;display:none;flex-direction:column}
+.fkopf{display:flex;align-items:center;gap:12px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));background:var(--braun);color:#fff}
+.fkopf .rund{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:50%;width:40px;height:40px;flex:0 0 auto}
+.fkopf .fz{flex:1;min-width:0;font-size:15px}
+.fkopf .fz small{display:block;font-size:12.5px;opacity:.85;margin-top:2px}
+.fbalken{height:5px;background:rgba(255,255,255,.2);border-radius:3px;margin-top:8px;overflow:hidden}
+.fbalken div{height:100%;background:#c9a27e;border-radius:3px;transition:width .3s}
+.fmitte{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:24px 16px}
+.fkarte{background:#fff;border-radius:22px;box-shadow:0 10px 34px rgba(60,30,10,.13);width:100%;max-width:580px;padding:26px 24px;transition:transform .2s,opacity .2s;touch-action:pan-y}
+.fkarte h2{font-size:25px;margin:8px 0 4px;line-height:1.2}
+.fzeile{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin-top:12px;color:#4a3a30;word-break:break-word;line-height:1.45}
+.fzeile .ic{margin-top:3px;color:var(--braun2)}
+.fzeile a{color:var(--braun);font-weight:600}
+.fkarte input{margin-top:6px}
+.fkarte .sprachen{margin-top:16px}
+.ffuss{background:#fff;border-top:1px solid var(--linie);padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
+.finnen{display:grid;grid-template-columns:1fr auto auto 1.3fr;gap:10px;max-width:580px;margin:0 auto}
+.finnen .k{padding:15px 12px;font-size:15.5px}
+.taste{display:inline-block;font-size:11px;font-weight:600;border:1px solid currentColor;border-radius:5px;padding:0 5px;opacity:.6;margin-left:4px}
+@media (pointer:coarse){.taste{display:none}}
+.fkarte.raus-r{transform:translateX(70%) rotate(5deg);opacity:0}
+.fkarte.raus-l{transform:translateX(-70%) rotate(-5deg);opacity:0}
+.fkarte.raus-u{transform:translateY(40px);opacity:0}
+.fkarte.wackeln{animation:wackeln .3s}
+@keyframes wackeln{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.ffertig{text-align:center;padding:10px 6px}
+.ftasten{text-align:center;font-size:12.5px;color:var(--grau);margin-top:14px}
+@media (pointer:coarse){.ftasten{display:none}}
+@media (min-width:700px){.fmitte{align-items:center;padding-bottom:60px}}
+.ffertig .gross{display:inline-flex;width:64px;height:64px;border-radius:50%;background:#e6f2e3;color:#2e7d32;align-items:center;justify-content:center;margin-bottom:10px}
+.ffertig .gross .ic{width:34px;height:34px}
+@media (prefers-reduced-motion: reduce){.fkarte,.fbalken div{transition:none}.fkarte.wackeln{animation:none}}
+
 @media (min-width:980px){
  header{padding-left:24px}
  nav{top:62px;bottom:0;left:0;right:auto;width:220px;border-top:0;border-right:1px solid var(--linie);align-items:flex-start;padding:16px 10px}
@@ -143,12 +187,15 @@ nav button .sym .ic{width:22px;height:22px}
 <header>
  <img id="logo" alt="Global Home" style="display:none">
  <div class="titel"><b id="kopftitel">Global Home</b><small id="kopfunter">Akquise</small></div>
+ <span class="status" id="status" style="display:none" role="status"></span>
  <button class="rund" id="neuladen" aria-label="Neu laden"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
 </header>
 <main id="app"></main>
 <nav id="nav" style="display:none"><div class="innen" id="navinnen"></div></nav>
 <div id="toast"><span id="toasttext"></span><button id="toastknopf" style="display:none">Rückgängig</button></div>
 <div id="schicht"></div>
+<div id="fokus" role="dialog" aria-label="Schnell prüfen"></div>
+<div id="sammel"></div>
 <script>
 const REPO="Balmer12/globalhome-akquise", DATEI="verwaltungen.csv";
 const NACHFASS_TAGE=14;
@@ -197,7 +244,10 @@ const ICON={
  pokal:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M12 13v4M8.5 21h7M10 17h4M16 5h3v1.5A3.5 3.5 0 0 1 15.6 10M8 5H5v1.5A3.5 3.5 0 0 0 8.4 10"/>',
  brief:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/>',
  handy:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
- ab:'<path d="M9 5H5v14h4"/><path d="M15 8l4 4-4 4M19 12H9"/>'};
+ ab:'<path d="M9 5H5v14h4"/><path d="M15 8l4 4-4 4M19 12H9"/>',
+ blitz:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+ undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+ liste:'<rect x="3" y="4" width="5" height="5" rx="1"/><path d="M11 6.5h10"/><rect x="3" y="14" width="5" height="5" rx="1"/><path d="M11 16.5h10"/>'};
 function ic(n){return `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]||""}</svg>`}
 const FARBE={verwaltungen:"v",bau:"b",nf:"n",partner:"p"};
 
@@ -208,6 +258,16 @@ let modus="start",suche="",artFilter="",bauMail=null,pNeu=false;
 const ansicht={verwaltungen:"bereit",bau:"neu",nf:"neu",partner:"neu"};
 const offen=new Set();
 let rueck=null;
+const TYP={verwaltungen:"v",bau:"b",nf:"n",partner:"p"};
+const LIMIT={v:10,b:5,n:5,p:5};
+const FOKUS_STATUS={v:"bereit",n:"neu",p:"neu",b:"neu"};
+const GEBIET_NAME={biel:"Biel",seeland:"Seeland",jura:"Berner Jura",solothurn:"Solothurn",bern:"Bern"};
+const GEBIET_RANG={biel:0,seeland:1,jura:2,solothurn:3,bern:4};
+const SEITE=60;
+let gebietFilter="",anzeigeMax=SEITE,waehlen=false,fokus=null,planCache=null;
+const auswahl=new Set();
+const offeneOps={v:[],b:[],n:[],p:[]};
+let speicherTimer=null,speichertGerade=false,speicherFehler=false,statusZeit=null;
 
 function lies(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}
 function schreib(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
@@ -235,6 +295,42 @@ function naechsterVersand(){
  const tag=tage===0?"heute":tage===1?"morgen":["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][t.getDay()];
  return tag+" um 8:37";
 }
+
+/* ---------- Versandplan (Tageslimits wie versand.py) ---------- */
+function erstesVersandDatum(){
+ const n=new Date();const t=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+ if(n.getHours()>8||(n.getHours()===8&&n.getMinutes()>=37))t.setDate(t.getDate()+1);
+ while(t.getDay()===0||t.getDay()===6)t.setDate(t.getDate()+1);
+ return t;
+}
+function naechsterWerktag(t){t.setDate(t.getDate()+1);while(t.getDay()===0||t.getDay()===6)t.setDate(t.getDate()+1);return t}
+function datumAusIso(s){const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)}
+function versandPlan(){
+ if(planCache)return planCache;
+ const plan=new Map(),heute=heuteIso();
+ for(const typ of ["v","b","n","p"]){
+  const L=LISTEN[typ],l=L.liste();
+  const frei=l.filter(x=>x.status==="freigegeben"&&gueltig(x.email));
+  const nachfass=(typ==="v"||typ==="p")?l.filter(x=>x.status==="gesendet"&&gueltig(x.email)&&/^\d{4}-\d{2}-\d{2}$/.test(x.datum||""))
+   .map(x=>{const f=datumAusIso(x.datum);f.setDate(f.getDate()+NACHFASS_TAGE);return {x,f}}):[];
+  const schon=l.filter(x=>x.datum===heute&&(x.status==="gesendet"||((typ==="v"||typ==="p")&&x.status==="nachgefasst"))).length;
+  const t=erstesVersandDatum();let fi=0,schutz=0;
+  while((fi<frei.length||nachfass.length)&&schutz++<400){
+   let platz=LIMIT[typ]-(isoVon(t)===heute?schon:0);
+   for(let j=0;j<nachfass.length&&platz>0;){if(nachfass[j].f<=t){plan.set(typ+"|"+L.id(nachfass[j].x),new Date(t));nachfass.splice(j,1);platz--}else j++}
+   while(platz>0&&fi<frei.length){plan.set(typ+"|"+L.id(frei[fi]),new Date(t));fi++;platz--}
+   naechsterWerktag(t);
+  }
+ }
+ planCache=plan;return plan;
+}
+function tagText(d){
+ if(!d)return "";
+ const h=new Date();h.setHours(0,0,0,0);const diff=Math.round((d-h)/864e5);
+ if(diff===0)return "heute";if(diff===1)return "morgen";
+ return "am "+["So","Mo","Di","Mi","Do","Fr","Sa"][d.getDay()]+" "+d.getDate()+"."+(d.getMonth()+1)+".";
+}
+function gehtRaus(typ,id){const d=versandPlan().get(typ+"|"+id);return d?"Geht "+tagText(d)+" raus":"Geht beim nächsten Versand raus"}
 
 let toastZeit;
 function melde(text,mitRueck){
@@ -269,7 +365,7 @@ async function vorschauLaden(){
  const roh=VORSCHAU&&VORSCHAU.de?VORSCHAU.de.html:"";const t=roh.match(/data:image\/png;base64,[A-Za-z0-9+\/=]+/);
  if(t){const img=document.getElementById("logo");img.src=t[0];img.style.display="block";appSymbol(t[0])}
 }
-async function allesLaden(){await laden();await Promise.all([bauLaden(),nfLaden(),pLaden(),vorschauLaden()])}
+async function allesLaden(){await laden();await Promise.all([bauLaden(),nfLaden(),pLaden(),vorschauLaden()]);for(const t of Object.keys(offeneOps))wendeAn(t)}
 
 const LISTEN={
  v:{laden:laden,liste:()=>zeilen,id:o=>o.firma,speichern:async n=>{const d=await api(DATEI,"PUT",{message:n,content:textZuB64(alsText()),sha});sha=d.content.sha}},
@@ -277,10 +373,52 @@ const LISTEN={
  n:{laden:nfLaden,liste:()=>nf,id:o=>o.id,speichern:async n=>{const body={message:n,content:textZuB64(JSON.stringify(nf,null,1)+"\n")};if(shaNf)body.sha=shaNf;const d=await api(NF_DATEI,"PUT",body);shaNf=d.content.sha}},
  p:{laden:pLaden,liste:()=>partner,id:o=>o.id,speichern:async n=>{const body={message:n,content:textZuB64(JSON.stringify(partner,null,1)+"\n")};if(shaP)body.sha=shaP;const d=await api(P_DATEI,"PUT",body);shaP=d.content.sha}}};
 
+/* ---------- Speichern im Hintergrund ---------- */
+function anzahlOffen(){return Object.values(offeneOps).reduce((s,a)=>s+a.length,0)}
+function merke(typ,id,felder){
+ const o=finde(typ,id);if(!o)return null;
+ const vorher={};for(const k in felder){vorher[k]=o[k]??"";o[k]=felder[k]}
+ offeneOps[typ].push({id,felder:{...felder}});planCache=null;planeSpeichern();
+ return vorher;
+}
+function wendeAn(typ){const L=LISTEN[typ];for(const op of offeneOps[typ]){const o=L.liste().find(x=>L.id(x)===op.id);if(o)Object.assign(o,op.felder)}planCache=null}
+function planeSpeichern(ms){clearTimeout(speicherTimer);speicherTimer=setTimeout(speichereAlles,ms??2000);zeigeStatus()}
+async function speichereTyp(typ){
+ const ops=offeneOps[typ].slice();if(!ops.length)return;
+ const L=LISTEN[typ];
+ for(let v=0;v<3;v++){
+  await L.laden();
+  for(const op of ops){const o=L.liste().find(x=>L.id(x)===op.id);if(o)Object.assign(o,op.felder)}
+  try{await L.speichern(ops.length===1?"Oberfläche: 1 Änderung":"Oberfläche: "+ops.length+" Änderungen");break}
+  catch(e){if(e.status!==409||v===2)throw e}
+ }
+ offeneOps[typ].splice(0,ops.length);
+ wendeAn(typ);
+}
+async function speichereAlles(){
+ if(speichertGerade){planeSpeichern(800);return}
+ if(!anzahlOffen()){zeigeStatus();return}
+ speichertGerade=true;zeigeStatus();
+ try{for(const typ of Object.keys(offeneOps))await speichereTyp(typ);speicherFehler=false}
+ catch(e){speicherFehler=true;melde("Speichern hat nicht geklappt – neuer Versuch in 10 Sekunden");clearTimeout(speicherTimer);speicherTimer=setTimeout(speichereAlles,10000)}
+ speichertGerade=false;zeigeStatus();
+ if(!fokus&&!document.querySelector("input:focus,textarea:focus,select:focus"))zeigeNav();
+}
+function zeigeStatus(){
+ const el=document.getElementById("status");if(!el)return;const n=anzahlOffen();
+ clearTimeout(statusZeit);el.style.display="";
+ if(speicherFehler){el.textContent="Nicht gespeichert";el.className="status fehler"}
+ else if(speichertGerade||n){el.textContent="Speichert …";el.className="status"}
+ else{el.textContent="Gespeichert ✓";el.className="status";statusZeit=setTimeout(()=>{el.style.display="none"},1800)}
+}
+window.addEventListener("beforeunload",e=>{if(anzahlOffen()){speichereAlles();e.preventDefault();e.returnValue=""}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&anzahlOffen())speichereAlles()});
+
 async function aendern(typ,id,fn,nachricht){
  const L=LISTEN[typ];
+ if(offeneOps[typ].length)await speichereTyp(typ);
  for(let v=0;v<2;v++){
-  await L.laden();
+  await L.laden();wendeAn(typ);
   const o=L.liste().find(x=>L.id(x)===id);
   if(!o)throw new Error("Eintrag nicht gefunden");
   fn(o);
@@ -288,10 +426,10 @@ async function aendern(typ,id,fn,nachricht){
   catch(e){if(e.status!==409||v===1)throw e}
  }
 }
-async function setze(typ,id,felder,nachricht,mitRueck,meldung){
- const vorher={};
- await aendern(typ,id,o=>{for(const k in felder){vorher[k]=o[k]??"";o[k]=felder[k]}},nachricht);
- if(mitRueck){rueck={typ,id,vorher};melde(meldung,true)}else if(meldung)melde(meldung);
+function setze(typ,id,felder,nachricht,mitRueck,meldung){
+ const vorher=merke(typ,id,felder);
+ if(!vorher)throw new Error("Eintrag nicht gefunden");
+ if(mitRueck){rueck={liste:[{typ,id,vorher}]};melde(meldung,true)}else if(meldung)melde(meldung);
 }
 function finde(typ,id){const L=LISTEN[typ];return L.liste().find(x=>L.id(x)===id)}
 
@@ -334,14 +472,182 @@ function zahlen(){
 
 /* ---------- Ansichten ---------- */
 function zeige(){
+ planCache=null;
  const B=BEREICHE[modus];
  document.getElementById("kopftitel").textContent=modus==="start"?"Global Home":B.titel;
  document.getElementById("kopfunter").textContent=modus==="start"?"Akquise":"Global Home · Akquise";
  zeigeNav();
  if(modus==="start")app.innerHTML=startSeite();
  else app.innerHTML=leiste()+liste();
- zeigeBlatt();
+ zeigeBlatt();zeigeSammel();zeigeFokus();
 }
+function zeigeSammel(){
+ const el=document.getElementById("sammel");
+ if(!waehlen||!auswahl.size||modus==="start"){el.style.display="none";return}
+ el.style.display="flex";
+ el.innerHTML=`<span><b>${auswahl.size}</b> ausgewählt</span><button class="k haupt" data-a="sammelSenden" style="min-width:0">${modus==="bau"?ic("stern")+" Merken":ic("senden")+" Senden"}</button><button class="k rot" data-a="sammelWeg">${ic("x")} Weglegen</button><button class="k sym" data-a="sammelLeeren" aria-label="Auswahl leeren">${ic("x")}</button>`;
+}
+function sammelAktion(was){
+ const liste=[];let ohneMail=0;
+ for(const key of [...auswahl]){
+  const i=key.indexOf("|"),typ=key.slice(0,i),id=key.slice(i+1),o=finde(typ,id);if(!o)continue;
+  let felder;
+  if(was==="senden"){if(typ==="b")felder={status:"gemerkt"};else if(!gueltig(o.email)){ohneMail++;continue}else felder={status:"freigegeben"}}
+  else felder={status:typ==="v"?"abgelehnt":"nein"};
+  liste.push({typ,id,vorher:merke(typ,id,felder)});zaehleErledigt();
+ }
+ auswahl.clear();
+ rueck={liste};
+ melde(`${liste.length} ${was==="senden"?(modus==="bau"?"gemerkt":"freigegeben"):"weggelegt"}${ohneMail?` · ${ohneMail} ohne Mail übersprungen`:""}`,true);
+ zeige();
+}
+
+/* ---------- Schnell prüfen ---------- */
+function fokusTab(typ){return typ==="v"&&ansicht.verwaltungen==="ohne"?"ohne":FOKUS_STATUS[typ]}
+function fokusStatus(typ,tab){return tab==="ohne"?["neu","keine_mail"]:[FOKUS_STATUS[typ]]}
+function fokusStart(){
+ const typ=TYP[modus],tab=fokusTab(typ),L=LISTEN[typ];
+ const ids=aktuelleListe(tab).map(e=>L.id(e));
+ if(!ids.length){melde("Nichts zu prüfen");return}
+ fokus={typ,ids,st:fokusStatus(typ,tab),i:0,stat:{senden:0,weg:0,spaeter:0},spaeter:[],verlauf:[]};
+ document.body.style.overflow="hidden";zeigeFokus();
+}
+function fokusZu(){fokus=null;document.body.style.overflow="";zeige();window.scrollTo(0,0)}
+function zeile(icon,html){return `<div class="fzeile">${ic(icon)}<div>${html}</div></div>`}
+function fokusKarte(typ,o){
+ const sp=sprache(o),id=typ==="v"?o.firma:o.id;let h="";
+ const pillen=[];
+ if(typ==="n")pillen.push(NF_ART[o.art]||o.art);
+ if(typ==="p")pillen.push(P_ART[o.art]||o.art||"Firma");
+ if(typ!=="b"&&o.gebiet)pillen.push(GEBIET_NAME[o.gebiet]||o.gebiet);
+ h+=pillen.map(x=>`<span class="pille">${esc(x)}</span> `).join("");
+ if(typ==="b"){
+  h+=`<h2>${esc(o.projekt||o.titel)}</h2><div class="unter">${esc(o.gemeinde)} · publiziert ${datumCH(o.publiziert)}${o.frist?` · <span class="${fristBald(o.frist)?"frist":""}">Frist ${datumCH(o.frist)}</span>`:""}</div>`;
+  if(o.bauort)h+=zeile("ort",esc(o.bauort));
+  if(o.beschrieb)h+=zeile("notiz",esc(String(o.beschrieb).slice(0,420))+(String(o.beschrieb).length>420?" …":""));
+  for(const c of (o.kontakte||[]))h+=zeile(c.typ==="firma"?"verwaltungen":"partner",`<b>${esc(c.name)}</b> <span class="pille">${c.typ==="firma"?"Firma":"Privat"}</span><br><span style="color:var(--grau)">${esc(c.rolle||"")}${c.adresse?" · "+esc(c.adresse):""}</span>`);
+  return h;
+ }
+ h+=`<h2>${esc(o.firma)}</h2>`;
+ const adr=adresseVon(o)||o.ort||"";
+ if(adr)h+=zeile("ort",esc(adr));
+ if(o.zweck)h+=zeile("notiz",esc(String(o.zweck).slice(0,300))+(String(o.zweck).length>300?" …":""));
+ if(o.quelle&&typ==="p")h+=zeile("bau",`<span style="color:var(--grau)">${esc(o.quelle)}</span>`);
+ if(gueltig(o.email))h+=zeile("mail",`<b>${esc(o.email)}</b>`);
+ else h+=`<div class="fzeile">${ic("mail")}<div style="flex:1"><span style="color:var(--rot);font-weight:600">Noch keine Mail-Adresse</span><input id="fmail" type="email" inputmode="email" placeholder="info@firma.ch – dann Enter" aria-label="Mail-Adresse"></div></div>`;
+ const links=[];
+ if(o.website)links.push(`<a href="${esc(webLink(o.website))}" target="_blank" rel="noopener">${esc(String(o.website).replace(/^https?:\/\/(www\.)?/,""))}</a>`);
+ links.push(`<a href="${esc(sucheLink(o.firma,adr))}" target="_blank" rel="noopener">Im Internet suchen</a>`);
+ h+=zeile("web",links.join(" · "));
+ if(o.notiz&&o.notiz!=="Gefunden im Handelsregister")h+=zeile("notiz",esc(o.notiz));
+ h+=`<div class="sprachen" role="group" aria-label="Sprache der Mail">${["de","fr","beide"].map(s=>`<button class="${s===sp?"on":""}" data-f="sprache" data-s="${s}">${SPRACHKURZ[s]}</button>`).join("")}</div>`;
+ return h;
+}
+function zeigeFokus(){
+ const el=document.getElementById("fokus");
+ if(!fokus){el.style.display="none";el.innerHTML="";return}
+ el.style.display="flex";
+ const {typ,st}=fokus;
+ while(fokus.i<fokus.ids.length){const o=finde(typ,fokus.ids[fokus.i]);if(o&&st.includes(o.status))break;fokus.i++}
+ const n=fokus.ids.length,i=fokus.i,fertig=i>=n,ja=typ==="b"?"gemerkt":"freigegeben";
+ let h=`<div class="fkopf"><button class="rund" data-f="zu" aria-label="Schliessen">${ic("x")}</button><div class="fz"><b>Schnell prüfen · ${BEREICHE[modus].titel}</b>
+  <small>${fertig?n:i+1} von ${n} · ${fokus.stat.senden} ${ja} · ${fokus.stat.weg} weggelegt</small><div class="fbalken"><div style="width:${Math.round(i/n*100)}%"></div></div></div>
+  ${fokus.verlauf.length?`<button class="rund" data-f="zurueck" aria-label="Letzten Entscheid rückgängig">${ic("undo")}</button>`:""}</div>`;
+ if(fertig){
+  const plan=[...versandPlan().values()];const letzter=plan.length?new Date(Math.max(...plan)):null;
+  h+=`<div class="fmitte"><div class="fkarte ffertig"><span class="gross">${ic("ok")}</span><h2>Fertig!</h2>
+   <p style="font-size:15px;color:#4a3a30;line-height:1.6">${fokus.stat.senden} ${ja} · ${fokus.stat.weg} weggelegt · ${fokus.stat.spaeter} übersprungen</p>
+   ${typ!=="b"&&plan.length?`<p style="font-size:14px;color:var(--grau)">Alle geplanten Mails sind bis ${tagText(letzter).replace("am ","")} verschickt.</p>`:""}
+   <div class="knoepfe" style="justify-content:center;flex-wrap:wrap">${fokus.spaeter.length?`<button class="k" data-f="nochmals">Übersprungene nochmals (${fokus.spaeter.length})</button>`:""}<button class="k haupt" data-f="zu">Schliessen</button></div></div></div>`;
+  el.innerHTML=h;return;
+ }
+ const o=finde(typ,fokus.ids[i]);
+ h+=`<div class="fmitte"><div class="fkarte f-${typ}">${fokusKarte(typ,o)}</div></div>
+  <div class="ffuss"><div class="finnen">
+   <button class="k rot" data-f="links">${ic("x")} Weglegen<span class="taste">←</span></button>
+   <button class="k" data-f="unten">Später<span class="taste">↓</span></button>
+   ${typ!=="b"?`<button class="k sym" data-f="vorschau" aria-label="Mail ansehen" style="width:auto;padding:15px 14px">${ic("auge")}<span class="taste">Leer</span></button>`:`<span></span>`}
+   <button class="k haupt" data-f="rechts" style="min-width:0">${typ==="b"?ic("stern")+" Merken":ic("senden")+" Senden"}<span class="taste">→</span></button>
+  </div><div class="ftasten">Tastatur: → Senden · ← Weglegen · ↓ Später · Leertaste Mail ansehen · Z Zurück · Esc Schliessen</div></div>`;
+ el.innerHTML=h;
+ const f=document.getElementById("fmail");if(f&&!istHandy())setTimeout(()=>f.focus(),30);
+}
+async function fokusAktion(dir,schonRaus){
+ if(!fokus||fokus.i>=fokus.ids.length||fokus.busy)return;
+ const {typ}=fokus,id=fokus.ids[fokus.i],o=finde(typ,id);if(!o)return;
+ const k=document.querySelector("#fokus .fkarte");
+ let felder=null;
+ if(dir==="rechts"){
+  if(typ==="b")felder={status:"gemerkt"};
+  else{
+   const f=document.getElementById("fmail");let email=o.email;if(f&&f.value.trim())email=f.value.trim();
+   if(!gueltig(email)){melde("Bitte zuerst eine gültige Mail-Adresse eintragen");if(k){k.style.transform="";k.classList.remove("wackeln");void k.offsetWidth;k.classList.add("wackeln")}if(f)f.focus();return}
+   felder={status:"freigegeben"};if(email!==o.email)felder.email=email;
+  }
+ }else if(dir==="links")felder={status:typ==="v"?"abgelehnt":"nein"};
+ fokus.busy=true;
+ if(k&&!schonRaus){k.classList.add(dir==="rechts"?"raus-r":dir==="links"?"raus-l":"raus-u");await warte(170)}
+ if(felder){const vorher=merke(typ,id,felder);fokus.verlauf.push({i:fokus.i,id,vorher,dir});fokus.stat[dir==="rechts"?"senden":"weg"]++;zaehleErledigt()}
+ else{fokus.spaeter.push(id);fokus.stat.spaeter++;fokus.verlauf.push({i:fokus.i,id,vorher:null,dir})}
+ fokus.i++;fokus.busy=false;zeigeFokus();
+}
+function fokusZurueck(){
+ if(!fokus)return;const v=fokus.verlauf.pop();if(!v)return;
+ if(v.vorher){merke(fokus.typ,v.id,v.vorher);fokus.stat[v.dir==="rechts"?"senden":"weg"]--}
+ else{fokus.spaeter.pop();fokus.stat.spaeter--}
+ fokus.i=v.i;zeigeFokus();
+}
+function fokusVorschau(){
+ if(!fokus||fokus.typ==="b"||fokus.i>=fokus.ids.length)return;
+ const o=finde(fokus.typ,fokus.ids[fokus.i]);const vs=vorlage(fokus.typ,o,"erst");
+ if(!vs){melde("Vorschau wird gerade erstellt – bitte später nochmals");return}
+ blattDaten={...vs,an:o.email||o.firma};zeigeBlatt();
+}
+document.getElementById("fokus").addEventListener("click",async e=>{
+ const b=e.target.closest("button[data-f]");if(!b)return;const f=b.dataset.f;
+ if(f==="zu")return fokusZu();
+ if(f==="zurueck")return fokusZurueck();
+ if(f==="vorschau")return fokusVorschau();
+ if(f==="nochmals"){fokus={...fokus,ids:fokus.spaeter.slice(),i:0,spaeter:[],verlauf:[],stat:{...fokus.stat,spaeter:0}};return zeigeFokus()}
+ if(f==="sprache"){const id=fokus.ids[fokus.i];merke(fokus.typ,id,{sprache:b.dataset.s});return zeigeFokus()}
+ if(["rechts","links","unten"].includes(f))return fokusAktion(f);
+});
+document.addEventListener("keydown",e=>{
+ if(blattDaten&&(e.key==="Escape"||(fokus&&e.key===" "&&!e.target.closest("input,textarea,select")))){e.preventDefault();blattDaten=null;zeigeBlatt();return}
+ if(!fokus)return;
+ if(e.target.closest&&e.target.closest("input,textarea,select")){
+  if(e.key==="Enter"){e.preventDefault();fokusAktion("rechts")}else if(e.key==="Escape")e.target.blur();
+  return;
+ }
+ const m={ArrowRight:"rechts",ArrowLeft:"links",ArrowDown:"unten"};
+ if(m[e.key]){e.preventDefault();fokusAktion(m[e.key])}
+ else if(e.key===" "){e.preventDefault();fokusVorschau()}
+ else if(e.key==="Escape")fokusZu();
+ else if(e.key==="Backspace"||e.key==="z"||e.key==="Z"){e.preventDefault();fokusZurueck()}
+});
+let fw=null;
+const fokusEl=document.getElementById("fokus");
+fokusEl.addEventListener("touchstart",e=>{
+ const k=e.target.closest(".fkarte");
+ if(!k||k.classList.contains("ffertig")||e.target.closest("input,a,button,select")||e.touches.length>1){fw=null;return}
+ fw={k,x:e.touches[0].clientX,y:e.touches[0].clientY,dx:0,aktiv:false};
+},{passive:true});
+fokusEl.addEventListener("touchmove",e=>{
+ if(!fw)return;const dx=e.touches[0].clientX-fw.x,dy=e.touches[0].clientY-fw.y;
+ if(!fw.aktiv){if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.4)fw.aktiv=true;else if(Math.abs(dy)>12){fw=null;return}else return}
+ e.preventDefault();fw.dx=dx;fw.k.style.transition="none";
+ fw.k.style.transform=`translateX(${dx}px) rotate(${dx/30}deg)`;
+ fw.k.style.boxShadow=`0 10px 34px ${dx>0?"rgba(46,125,50,":"rgba(198,40,40,"}${Math.min(.5,Math.abs(dx)/250)})`;
+},{passive:false});
+fokusEl.addEventListener("touchend",()=>{
+ if(!fw)return;const {k,dx,aktiv}=fw;fw=null;if(!aktiv)return;
+ k.style.transition="transform .18s, opacity .18s";
+ if(Math.abs(dx)<100){k.style.transform="";k.style.boxShadow="";return}
+ const typ=fokus&&fokus.typ,o=fokus&&finde(typ,fokus.ids[fokus.i]),f=document.getElementById("fmail");
+ if(dx>0&&typ!=="b"&&!gueltig(o&&o.email)&&!(f&&gueltig(f.value.trim()))){k.style.transform="";k.style.boxShadow="";fokusAktion("rechts");return}
+ k.style.transform=`translateX(${dx>0?"120%":"-120%"}) rotate(${dx>0?8:-8}deg)`;k.style.opacity="0";
+ setTimeout(()=>fokusAktion(dx>0?"rechts":"links",true),170);
+});
 function zeigeNav(){
  const n=document.getElementById("nav");n.style.display="flex";
  const z=zahlen();const anz={verwaltungen:z.v,bau:z.b,nf:z.n,partner:z.p};
@@ -372,7 +678,9 @@ function startSeite(){
   ${kachel("bau","neu",z.b,"Baugesuche")}
   ${kachel("nf","neu",z.n,"Neue Firmen")}
   ${kachel("partner","neu",z.p,"Partner")}</div>`;
- links+=`<div class="abschnitt">Versand</div><div class="band ${z.frei?"gruen":""}"><span class="sym">${ic("senden")}</span><span>${z.frei?`<b>${z.frei} ${z.frei===1?"Mail geht":"Mails gehen"}</b> ${naechsterVersand()} raus`:`Nichts freigegeben – nächster Versand ${naechsterVersand()}`}</span></div>`;
+ {const plan=[...versandPlan().values()];const erster=erstesVersandDatum();
+  const naechste=plan.filter(d=>d.getTime()===erster.getTime()).length;const letzter=plan.length?new Date(Math.max(...plan)):null;
+  links+=`<div class="abschnitt">Versand</div><div class="band ${plan.length?"gruen":""}"><span class="sym">${ic("senden")}</span><span>${plan.length?`<b>${naechste} ${naechste===1?"Mail geht":"Mails gehen"} ${tagText(erster)} raus</b>${plan.length>naechste?`<br><span style="color:var(--grau);font-size:13px">Alle ${plan.length} geplanten Mails sind bis ${tagText(letzter).replace("am ","")} verschickt</span>`:""}`:`Nichts freigegeben – nächster Versand ${tagText(erster)} um 8:37`}</span></div>`;}
  let rechts=`<div class="abschnitt">Erfolg</div><div class="raster">
   <div class="kachel"><div class="n">Diese Woche gesendet</div><div class="z">${wochen[5].n}</div></div>
   <div class="kachel"><div class="n">Offene Antworten</div><div class="z">${z.antwort}</div></div>
@@ -391,8 +699,8 @@ function startSeite(){
 }
 function kachel(m,tab,z,name){return `<button class="kachel" data-sprung="${m}:${tab}"><span class="sym s-${FARBE[m]}">${ic(m)}</span><div class="z">${z}</div><div class="n">${name}</div></button>`}
 
-function aktuelleListe(){
- const t=ansicht[modus];
+function aktuelleListe(tabWahl){
+ const t=tabWahl||ansicht[modus];
  const passt={
   verwaltungen:o=>t==="alle"||(t==="ohne"?["neu","keine_mail"].includes(o.status):o.status===t),
   bau:e=>t==="alle"||(t==="erledigt"?["gesendet","brief","erledigt"].includes(e.status):e.status===t),
@@ -401,7 +709,9 @@ function aktuelleListe(){
  const quelle={verwaltungen:zeilen,bau:bau,nf:nf,partner:partner}[modus];
  const q=suche.toLowerCase();
  return quelle.filter(passt).filter(e=>!artFilter||e.art===artFilter)
-  .filter(e=>!q||[e.firma,e.ort,e.email,e.projekt,e.gemeinde,e.zweck,e.strasse,(e.kontakte||[]).map(k=>k.name).join(" ")].join(" ").toLowerCase().includes(q));
+  .filter(e=>!q||[e.firma,e.ort,e.email,e.projekt,e.gemeinde,e.zweck,e.strasse,(e.kontakte||[]).map(k=>k.name).join(" ")].join(" ").toLowerCase().includes(q))
+  .filter(e=>modus==="bau"||!gebietFilter||e.gebiet===gebietFilter)
+  .map((e,i)=>[e,i]).sort((a,b)=>modus==="bau"?a[1]-b[1]:((GEBIET_RANG[a[0].gebiet]??5)-(GEBIET_RANG[b[0].gebiet]??5))||a[1]-b[1]).map(x=>x[0]);
 }
 function leiste(){
  const quelle={verwaltungen:zeilen,bau:bau,nf:nf,partner:partner}[modus];
@@ -409,7 +719,14 @@ function leiste(){
  let h=`<div class="leiste"><div class="chips">`+Object.entries(TABS[modus]).map(([k,n])=>`<button class="chip ${ansicht[modus]===k?"on":""}" data-tab="${k}">${n} <span style="opacity:.7">${zaehle(k)}</span></button>`).join("")+`</div>`;
  const arten=modus==="nf"?NF_ART:modus==="partner"?P_ART:null;
  if(arten)h+=`<div class="chips" style="margin-top:6px"><button class="chip klein ${!artFilter?"on":""}" data-art="">Alle Arten</button>`+Object.entries(arten).map(([k,n])=>`<button class="chip klein ${artFilter===k?"on":""}" data-art="${k}">${n}</button>`).join("")+`</div>`;
- h+=`<div class="suche"><input id="suchfeld" type="search" placeholder="Suchen: Name, Ort, Mail …" value="${esc(suche)}">${modus==="partner"?`<button class="k" data-a="pneu" aria-label="Firma hinzufügen">${ic("plus")}</button>`:""}</div></div>`;
+ h+=`<div class="suche"><input id="suchfeld" type="search" placeholder="Suchen: Name, Ort, Mail …" value="${esc(suche)}" aria-label="Suchen">`+
+  (modus!=="bau"?`<select id="gebietwahl" aria-label="Gebiet"><option value="">Alle Gebiete</option>${Object.entries(GEBIET_NAME).map(([k,n])=>`<option value="${k}"${gebietFilter===k?" selected":""}>${n}</option>`).join("")}</select>`:"")+
+  (modus==="partner"?`<button class="k" data-a="pneu" aria-label="Firma hinzufügen">${ic("plus")}</button>`:"")+`</div>`;
+ const typ=TYP[modus],zuPruefen=aktuelleListe(fokusTab(typ)).length;
+ const wahlTab=ansicht[modus]===FOKUS_STATUS[typ];
+ h+=`<div class="werkzeug">`+(zuPruefen?`<button class="k klein prim" data-a="fokus">${ic("blitz")} Schnell prüfen <span style="opacity:.75">${zuPruefen}</span></button>`:"")+
+  (wahlTab?`<button class="k klein ${waehlen?"an":""}" data-a="waehlen">${ic("liste")} ${waehlen?"Auswahl beenden":"Mehrere auswählen"}</button>`:"")+
+  (wahlTab&&waehlen?`<button class="k klein" data-a="alleWaehlen">Alle ${aktuelleListe().length} auswählen</button>`:"")+`</div></div>`;
  return h;
 }
 function liste(){
@@ -422,26 +739,29 @@ function liste(){
  }
  if(istHandy()&&!lies("wischtipp")&&["bereit","neu"].includes(ansicht[modus]))h+=`<div class="tipp"><span style="flex:1">Tipp: Karte nach <b>rechts wischen</b> = ${modus==="bau"?"Merken":"Senden"}, nach <b>links</b> = Weglegen.</span><button data-a="wischtippzu">Ok</button></div>`;
  const fn={verwaltungen:vKarte,bau:bKarte,nf:nKarte,partner:pKarte}[modus];
- const typ={verwaltungen:"v",bau:"b",nf:"n",partner:"p"}[modus];
- return h+`<div class="liste">`+l.map(e=>huelle(typ,e,fn(e))).join("")+`</div>`;
+ const typ=TYP[modus];
+ h+=`<div class="liste">`+l.slice(0,anzeigeMax).map(e=>huelle(typ,e,fn(e))).join("")+`</div>`;
+ if(l.length>anzeigeMax)h+=`<button class="mehr" data-a="mehr">Weitere ${Math.min(SEITE,l.length-anzeigeMax)} anzeigen <span style="color:var(--grau);font-weight:400">· noch ${l.length-anzeigeMax}</span></button>`;
+ return h;
 }
 
 /* ---------- Karten ---------- */
 const WISCHEN={v:{bereit:["vsenden","vnein"]},n:{neu:["nsenden","nnein"]},p:{neu:["psenden","pnein"]},b:{neu:["bmerken","bnein"]}};
 function huelle(typ,e,html){
  const w=(WISCHEN[typ]||{})[e.status];const id=typ==="v"?e.firma:e.id;
+ if(waehlen&&w){const key=typ+"|"+id;html=html.replace('<div class="kopf">',`<div class="kopf"><input type="checkbox" class="wahl" data-w="${esc(key)}" aria-label="Auswählen"${auswahl.has(key)?" checked":""}>`)}
  if(!w||bauMail===e.id)return `<div class="wisch" data-id="${esc(id)}">${html}</div>`;
  return `<div class="wisch" data-id="${esc(id)}" data-rechts="${w[0]}" data-links="${w[1]}"><div class="hinweis"><span>${typ==="b"?ic("stern")+" Merken":ic("senden")+" Senden"}</span><span>Weglegen ${ic("x")}</span></div>${html}</div>`;
 }
 function sprachKnoepfe(typ,id,sp){return `<label>Sprache der Mail</label><div class="sprachen">${["de","fr","beide"].map(s=>`<button class="${s===sp?"on":""}" data-a="sprache" data-typ="${typ}" data-id="${esc(id)}" data-s="${s}">${SPRACHKURZ[s]}</button>`).join("")}</div>`}
 function statusPille(st){const c=["antwort","kunde","gesendet","nachgefasst"].includes(st)?"gruen":["stop","abgelehnt","gesperrt","nein"].includes(st)?"rot":st==="freigegeben"?"gelb":"";return `<span class="pille ${c}">${esc(STATUS_NAME[st]||st)}</span>`}
 function aufKnopf(key){return `<button class="auf" data-a="auf" data-key="${esc(key)}" aria-label="Details">${ic(offen.has(key)?"hoch":"runter")}</button>`}
-function verlauf(o){
- let s="";
- if(o.status==="gesendet"&&o.datum)s+=`<div class="info">Gesendet am <b>${datumCH(o.datum)}</b> · Nachfass-Mail automatisch ab <b>${plusTage(o.datum,NACHFASS_TAGE)}</b></div>`;
+function verlauf(o,typ){
+ let s="";const id=typ==="v"?o.firma:o.id;
+ if(o.status==="gesendet"&&o.datum){const d=versandPlan().get(typ+"|"+id);s+=`<div class="info">Gesendet am <b>${datumCH(o.datum)}</b> · Nachfass-Mail ${d?"<b>"+tagText(d)+"</b>":"automatisch ab <b>"+plusTage(o.datum,NACHFASS_TAGE)+"</b>"}</div>`}
  if(o.status==="nachgefasst"&&o.datum)s+=`<div class="info">Nachfass-Mail gesendet am <b>${datumCH(o.datum)}</b> · danach kommt nichts mehr</div>`;
  if(o.status==="antwort")s+=`<div class="info gruen">Hat geantwortet – bitte persönlich zurückmelden</div>`;
- if(o.status==="freigegeben")s+=`<div class="info">Geht ${naechsterVersand()} raus</div>`;
+ if(o.status==="freigegeben")s+=`<div class="info">${gehtRaus(typ,id)}</div>`;
  if(o.status==="stop")s+=`<div class="info">Will keine Mails – wird nie mehr angeschrieben</div>`;
  return s;
 }
@@ -451,8 +771,8 @@ function vKarte(o){
  let k=`<div class="karte f-v"><div class="kopf"><div class="wer"><h3>${esc(o.firma)} ${ansicht.verwaltungen==="alle"?statusPille(st):""}</h3>
   <div class="unter">${esc(o.ort)}${o.website?" · "+esc(o.website):""} · ${SPRACHKURZ[sp]}</div></div>${aufKnopf(key)}</div>`;
  k+=o.email?`<div class="mail">${ic("mail")} ${esc(o.email)}</div>`:`<div class="mail leer">Keine Mail-Adresse</div>`;
- k+=verlauf(o);
- if(o.notiz)k+=`<div class="text">${ic("notiz")} ${esc(o.notiz)}</div>`;
+ k+=verlauf(o,"v");
+ if(o.notiz&&o.notiz!=="Gefunden im Handelsregister")k+=`<div class="text">${ic("notiz")} ${esc(o.notiz)}</div>`;
  if(st==="bereit")k+=`<div class="knoepfe"><button class="k haupt" data-a="vsenden" data-id="${id}">${ic("senden")} Senden</button><button class="k sym" data-a="ansehen" data-typ="v" data-id="${id}" aria-label="Mail ansehen">${ic("auge")}</button><button class="k sym rot" data-a="vnein" data-id="${id}" aria-label="Nicht anschreiben">${ic("x")}</button></div>`;
  else if(st==="freigegeben")k+=`<div class="knoepfe"><button class="k breit" data-a="vzurueck" data-id="${id}">Nicht senden</button><button class="k sym" data-a="ansehen" data-typ="v" data-id="${id}" aria-label="Mail ansehen">${ic("auge")}</button></div>`;
  else if(nachfassPhase)k+=`<div class="knoepfe"><button class="k haupt" data-a="vantwort" data-id="${id}">Antwort erhalten</button><button class="k rot" data-a="vstop" data-id="${id}">STOP</button></div>`;
@@ -478,7 +798,7 @@ function nKarte(e){
   <div class="unter"><span class="pille">${esc(NF_ART[e.art]||e.art)}</span> ${esc(adr)}</div></div>${aufKnopf(key)}</div>`;
  if(e.zweck)k+=`<div class="text ${offen.has(key)?"":"kurz"}">${esc(e.zweck)}</div>`;
  k+=e.email?`<div class="mail">${ic("mail")} ${esc(e.email)}</div>`:`<div class="mail leer">Noch keine Mail-Adresse</div>`;
- if(st==="freigegeben")k+=`<div class="info">Geht ${naechsterVersand()} raus</div>`;
+ if(st==="freigegeben")k+=`<div class="info">${gehtRaus("n",e.id)}</div>`;
  if(st==="gesendet")k+=`<div class="info gruen">Gesendet am <b>${datumCH(e.datum)}</b></div>`;
  if(st==="neu")k+=`<div class="knoepfe"><button class="k haupt" data-a="nsenden" data-id="${id}">${e.email?ic("senden")+" Senden":"Mail-Adresse eintragen"}</button><button class="k sym" data-a="ansehen" data-typ="n" data-id="${id}" aria-label="Mail ansehen">${ic("auge")}</button><button class="k sym rot" data-a="nnein" data-id="${id}" aria-label="Weglegen">${ic("x")}</button></div>`;
  else if(st==="freigegeben")k+=`<div class="knoepfe"><button class="k breit" data-a="nzurueck" data-id="${id}">Nicht senden</button><button class="k sym" data-a="ansehen" data-typ="n" data-id="${id}" aria-label="Mail ansehen">${ic("auge")}</button></div>`;
@@ -498,7 +818,7 @@ function pKarte(e){
   <div class="unter"><span class="pille">${esc(P_ART[e.art]||e.art||"")}</span> ${esc(adr)}</div></div>${aufKnopf(key)}</div>`;
  if(e.quelle)k+=`<div class="text ${offen.has(key)?"":"kurz"}" style="color:var(--grau)">${esc(e.quelle)}</div>`;
  k+=e.email?`<div class="mail">${ic("mail")} ${esc(e.email)}</div>`:`<div class="mail leer">Noch keine Mail-Adresse</div>`;
- k+=verlauf(e);
+ k+=verlauf(e,"p");
  if(e.notiz)k+=`<div class="text">${ic("notiz")} ${esc(e.notiz)}</div>`;
  if(st==="neu")k+=`<div class="knoepfe"><button class="k haupt" data-a="psenden" data-id="${id}">${e.email?ic("senden")+" Senden":"Mail-Adresse eintragen"}</button><button class="k sym" data-a="ansehen" data-typ="p" data-id="${id}" aria-label="Mail ansehen">${ic("auge")}</button><button class="k sym rot" data-a="pnein" data-id="${id}" aria-label="Weglegen">${ic("x")}</button></div>`;
  else if(st==="freigegeben")k+=`<div class="knoepfe"><button class="k breit" data-a="pzurueck" data-id="${id}">Nicht senden</button><button class="k sym" data-a="ansehen" data-typ="p" data-id="${id}" aria-label="Mail ansehen">${ic("auge")}</button></div>`;
@@ -553,7 +873,7 @@ function bKarte(e){
    ?`<button class="k haupt" data-a="bmail" data-id="${id}" data-k="${ci}">Mail an diese Firma</button>${c.email?"":`<a class="k" style="text-decoration:none" href="${esc(sucheLink(c.name,c.adresse))}" target="_blank" rel="noopener">${ic("suche")}</a>`}`
    :`<button class="k breit" data-a="bbrief" data-id="${id}" data-k="${ci}">${ic("brief")} Brief drucken</button>`}</div>`:""}</div>`).join("");
  if(!kontakte.length)k+=`<div class="unter" style="margin-top:8px">Keine Beteiligten gefunden – Details im PDF der Radar-Mail.</div>`;
- if(st==="freigegeben")k+=`<div class="info">Mail an <b>${esc(e.empfaenger)}</b> geht ${naechsterVersand()} raus</div>`;
+ if(st==="freigegeben")k+=`<div class="info">Mail an <b>${esc(e.empfaenger)}</b> · ${gehtRaus("b",e.id)}</div>`;
  if(st==="gesendet")k+=`<div class="info gruen">Mail an <b>${esc(e.empfaenger)}</b> gesendet am <b>${datumCH(e.datum)}</b></div>`;
  if(st==="brief")k+=`<div class="info gruen">Brief an <b>${esc(e.empfaenger)}</b> erstellt am <b>${datumCH(e.datum)}</b></div>`;
  if(st==="neu")k+=`<div class="knoepfe"><button class="k breit" data-a="bmerken" data-id="${id}">${ic("stern")} Merken</button><button class="k sym rot" data-a="bnein" data-id="${id}" aria-label="Weglegen">${ic("x")}</button></div>`;
@@ -610,6 +930,13 @@ async function aktion(b){
   blattDaten={...vs,an:o.email||o.firma||o.empfaenger};zeigeBlatt();return;
  }
  if(a==="pneu"){pNeu=!pNeu;zeige();return}
+ if(a==="fokus"){fokusStart();return}
+ if(a==="mehr"){anzeigeMax+=SEITE;zeige();return}
+ if(a==="waehlen"){waehlen=!waehlen;auswahl.clear();zeige();return}
+ if(a==="alleWaehlen"){const typ=TYP[modus],L=LISTEN[typ];for(const e of aktuelleListe())auswahl.add(typ+"|"+L.id(e));anzeigeMax=Math.max(anzeigeMax,auswahl.size);zeige();return}
+ if(a==="sammelSenden"){sammelAktion("senden");return}
+ if(a==="sammelWeg"){sammelAktion("weg");return}
+ if(a==="sammelLeeren"){auswahl.clear();zeige();return}
  if(a==="wischtippzu"){schreib("wischtipp","1");zeige();return}
  if(a==="apptippzu"){schreib("apptipp","1");zeige();return}
  if(a==="installieren"){if(installEvent){installEvent.prompt();installEvent=null}zeige();return}
@@ -635,7 +962,7 @@ async function aktion(b){
     const typ=a[0], o=finde(typ,id), feld=wert("mail_"+id), email=feld!==null?feld:o.email;
     if(!gueltig(email)){offen.add(typ+"|"+id);zeige();melde("Bitte zuerst die Mail-Adresse eintragen");setTimeout(()=>{const f=document.getElementById("mail_"+id);if(f)f.focus()},50);return}
     const felder={email,status:"freigegeben"};const g=wert("gebiet_"+id);if(typ==="p"&&g)felder.gebiet=g;
-    await setze(typ,id,felder,"Freigegeben: "+o.firma,true,"Freigegeben ✓ – geht "+naechsterVersand()+" raus");offen.delete(typ+"|"+id);break}
+    setze(typ,id,felder,"Freigegeben: "+o.firma,true,"Freigegeben ✓ – "+gehtRaus(typ,id).toLowerCase());offen.delete(typ+"|"+id);break}
    case "nnein":await setze("n",id,{status:"nein"},"Neue Firma: nein",true,"Weggelegt");break;
    case "nzurueck":await setze("n",id,{status:"neu"},"Neue Firma: zurück",false,"Zurück bei «Neu»");break;
    case "pnein":await setze("p",id,{status:"nein"},"Partner: nein",true,"Weggelegt");break;
@@ -649,6 +976,7 @@ async function aktion(b){
     const neu={id:"p-"+firma.toLowerCase().replace(/[^a-z0-9]/g,""),firma,art:wert("pn_art"),strasse:wert("pn_strasse"),plz:wert("pn_plz"),ort:wert("pn_ort"),
      website:wert("pn_website"),email,sprache:wert("pn_sprache"),gebiet:wert("pn_gebiet"),quelle:"von Hand eingetragen",rolle:"",status:"neu",notiz:wert("pn_notiz"),datum:"",aufgenommen:heuteIso()};
     for(let v=0;v<2;v++){
+     if(offeneOps.p.length)await speichereTyp("p");
      await pLaden();
      if(partner.some(x=>x.id===neu.id)){melde("Diese Firma ist schon in der Liste");b.disabled=false;return}
      partner.unshift(neu);
@@ -664,7 +992,7 @@ async function aktion(b){
     if(!gueltig(v.email)){melde("Bitte eine gültige E-Mail-Adresse eingeben");b.disabled=false;return}
     const empf=finde("b",id).empfaenger;
     await aendern("b",id,x=>{Object.assign(x,v);x.empfaenger=empf;x.status="freigegeben"},"Baugesuch-Mail freigegeben: "+empf);
-    bauMail=null;melde("Freigegeben ✓ – geht "+naechsterVersand()+" raus");break}
+    bauMail=null;planCache=null;melde("Freigegeben ✓ – "+gehtRaus("b",id).toLowerCase());break}
    case "bbrief":{
     const e=finde("b",id),c=(e.kontakte||[])[b.dataset.k];if(!c||!briefOeffnen(e,c)){b.disabled=false;return}
     if(confirm("Brief an "+c.name+" als erstellt markieren?"))await setze("b",id,{status:"brief",empfaenger:c.name,datum:heuteIso()},"Brief erstellt: "+c.name,false,"Brief vermerkt ✓");
@@ -713,27 +1041,31 @@ document.addEventListener("touchend",async()=>{
 });
 
 document.addEventListener("click",async e=>{
- const b=e.target.closest("button");if(!b||b.id==="los"||b.id==="toastknopf"||b.id==="neuladen"||b.closest("#schicht"))return;
- if(b.dataset.modus){modus=b.dataset.modus;schreib("modus",modus);suche="";artFilter="";bauMail=null;pNeu=false;window.scrollTo(0,0);zeige();return}
- if(b.dataset.sprung){const [m,t]=b.dataset.sprung.split(":");modus=m;ansicht[m]=t;schreib("modus",m);suche="";artFilter="";window.scrollTo(0,0);zeige();return}
- if(b.dataset.tab){ansicht[modus]=b.dataset.tab;bauMail=null;zeige();return}
- if(b.dataset.art!==undefined&&!b.dataset.a){artFilter=b.dataset.art;zeige();return}
+ const b=e.target.closest("button");if(!b||b.id==="los"||b.id==="toastknopf"||b.id==="neuladen"||b.closest("#schicht")||b.closest("#fokus"))return;
+ if(b.dataset.modus){modus=b.dataset.modus;schreib("modus",modus);suche="";artFilter="";gebietFilter="";bauMail=null;pNeu=false;waehlen=false;auswahl.clear();anzeigeMax=SEITE;window.scrollTo(0,0);zeige();return}
+ if(b.dataset.sprung){const [m,t]=b.dataset.sprung.split(":");modus=m;ansicht[m]=t;schreib("modus",m);suche="";artFilter="";gebietFilter="";waehlen=false;auswahl.clear();anzeigeMax=SEITE;window.scrollTo(0,0);zeige();return}
+ if(b.dataset.tab){ansicht[modus]=b.dataset.tab;bauMail=null;waehlen=false;auswahl.clear();anzeigeMax=SEITE;zeige();return}
+ if(b.dataset.art!==undefined&&!b.dataset.a){artFilter=b.dataset.art;anzeigeMax=SEITE;zeige();return}
  if(b.dataset.a)await aktion(b);
+});
+document.addEventListener("change",e=>{
+ if(e.target.id==="gebietwahl"){gebietFilter=e.target.value;anzeigeMax=SEITE;zeige();return}
+ if(e.target.classList&&e.target.classList.contains("wahl")){const key=e.target.dataset.w;e.target.checked?auswahl.add(key):auswahl.delete(key);zeigeSammel()}
 });
 document.addEventListener("input",e=>{
  if(e.target.id!=="suchfeld")return;
- suche=e.target.value;const pos=e.target.selectionStart;
+ suche=e.target.value;anzeigeMax=SEITE;const pos=e.target.selectionStart;
  app.innerHTML=leiste()+liste();
  const f=document.getElementById("suchfeld");f.focus();try{f.setSelectionRange(pos,pos)}catch(x){}
 });
-document.getElementById("toastknopf").addEventListener("click",async()=>{
+document.getElementById("toastknopf").addEventListener("click",()=>{
  if(!rueck)return;const r=rueck;rueck=null;document.getElementById("toast").style.display="none";
- try{await aendern(r.typ,r.id,o=>Object.assign(o,r.vorher),"Rückgängig");melde("Rückgängig gemacht");zeige()}
- catch(err){melde("Fehler: "+err.message)}
+ for(const x of r.liste)if(x.vorher)merke(x.typ,x.id,x.vorher);
+ melde("Rückgängig gemacht");zeige();
 });
 document.getElementById("neuladen").addEventListener("click",async()=>{
  if(!token)return;
- try{await allesLaden();melde("Aktualisiert");zeige()}catch(err){melde("Fehler: "+err.message)}
+ try{if(anzahlOffen())await speichereAlles();await allesLaden();melde("Aktualisiert");zeige()}catch(err){melde("Fehler: "+err.message)}
 });
 
 function appSymbol(logoSrc){

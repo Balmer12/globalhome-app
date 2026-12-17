@@ -212,13 +212,17 @@ const BEREICHE={
  nf:{name:"Neue Firmen",sym:"✨",titel:"Neue Firmen"},
  partner:{name:"Partner",sym:"🤝",titel:"Partner"}};
 const TABS={
- verwaltungen:{bereit:"Zu prüfen",freigegeben:"Freigegeben",gesendet:"Gesendet",nachgefasst:"Nachgefasst",antwort:"Antworten",ohne:"Ohne Mail",alle:"Alle"},
+ verwaltungen:{bereit:"Zu prüfen",freigegeben:"Freigegeben",gesendet:"Gesendet",nachgefasst:"Nachgefasst",gespraech:"Im Gespräch",kunde:"Aufträge",ohne:"Ohne Mail",alle:"Alle"},
  bau:{neu:"Neu",gemerkt:"Gemerkt",freigegeben:"Freigegeben",erledigt:"Erledigt",alle:"Alle"},
  nf:{neu:"Neu",freigegeben:"Freigegeben",gesendet:"Gesendet",nein:"Weggelegt",alle:"Alle"},
- partner:{neu:"Zu prüfen",freigegeben:"Freigegeben",gesendet:"Gesendet",nachgefasst:"Nachgefasst",antwort:"Antworten",nein:"Weggelegt",alle:"Alle"}};
+ partner:{neu:"Zu prüfen",freigegeben:"Freigegeben",gesendet:"Gesendet",nachgefasst:"Nachgefasst",gespraech:"Im Gespräch",kunde:"Aufträge",nein:"Weggelegt",alle:"Alle"}};
 const NF_ART={lokal:"Laden / Lokal",bau:"Architekt / Bau",verwaltung:"Immobilien"};
 const P_ART={architekt:"Architekt / Planer",gu:"Generalunternehmer",schreiner:"Schreinerei",bau:"Bau / Handwerk",gemeinde:"Gemeinde",andere:"Andere Firma"};
-const STATUS_NAME={bereit:"zu prüfen",neu:"neu",keine_mail:"ohne Mail",freigegeben:"freigegeben",gesendet:"gesendet",nachgefasst:"nachgefasst",antwort:"Antwort",stop:"STOP",kunde:"Kunde",abgelehnt:"abgelehnt",gesperrt:"gesperrt",nein:"weggelegt",gemerkt:"gemerkt",brief:"Brief",erledigt:"erledigt"};
+const GESPRAECH=["antwort","besichtigung","offerte"];
+const TAB_STATUS={ohne:["neu","keine_mail"],gespraech:GESPRAECH,erledigt:["gesendet","brief","erledigt"]};
+const OFFERTE_TAGE=7;
+function tageSeit(iso){if(!/^\d{4}-\d{2}-\d{2}$/.test(iso||""))return 0;const h=new Date();h.setHours(0,0,0,0);return Math.round((h-datumAusIso(iso))/864e5)}
+const STATUS_NAME={besichtigung:"Besichtigung",offerte:"Offerte offen",bereit:"zu prüfen",neu:"neu",keine_mail:"ohne Mail",freigegeben:"freigegeben",gesendet:"gesendet",nachgefasst:"nachgefasst",antwort:"Antwort",stop:"STOP",kunde:"Kunde",abgelehnt:"abgelehnt",gesperrt:"gesperrt",nein:"weggelegt",gemerkt:"gemerkt",brief:"Brief",erledigt:"erledigt"};
 const BAU_DATEI="baugesuche.json", NF_DATEI="neufirmen.json", P_DATEI="partner.json";
 const ICON={
  start:'<path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
@@ -466,6 +470,8 @@ function zahlen(){
   v:z(zeilen,"bereit"),b:z(bau,"neu"),n:z(nf,"neu"),p:z(partner,"neu"),
   frei:Math.min(z(zeilen,"freigegeben"),10)+Math.min(z(bau,"freigegeben"),5)+Math.min(z(nf,"freigegeben"),5)+Math.min(z(partner,"freigegeben"),5),
   antwort:z(zeilen,"antwort")+z(partner,"antwort"),
+  gespraech:[zeilen,partner].reduce((s,l)=>s+l.filter(x=>GESPRAECH.includes(x.status)).length,0),
+  offerteAlt:[zeilen,partner].reduce((s,l)=>s+l.filter(x=>x.status==="offerte"&&tageSeit(x.datum)>=OFFERTE_TAGE).length,0),
   gesendet:[zeilen,bau,nf,partner].reduce((s,l)=>s+l.filter(x=>["gesendet","nachgefasst","antwort","kunde","stop"].includes(x.status)).length,0),
   kunden:z(zeilen,"kunde")+z(partner,"kunde")};
 }
@@ -665,14 +671,16 @@ function startSeite(){
  const gruss=h<11?"Guten Morgen":h<17?"Guten Tag":"Guten Abend";
  const offen=z.v+z.b+z.n+z.p, fertig=erledigtHeute(), proz=offen+fertig?Math.round(fertig/(offen+fertig)*100):100;
  const alle=[zeilen,bau,nf,partner].flat();
- const gesendetSt=["gesendet","nachgefasst","antwort","kunde","stop"];
+ const gesendetSt=["gesendet","nachgefasst","antwort","besichtigung","offerte","kunde","stop"];
  const diese=montag(new Date());
  const wochen=[];for(let i=5;i>=0;i--){const v=new Date(diese);v.setDate(v.getDate()-7*i);const b=new Date(v);b.setDate(b.getDate()+7);wochen.push({von:isoVon(v),bis:isoVon(b),n:0,name:i===0?"diese":`${v.getDate()}.${v.getMonth()+1}.`})}
  for(const e of alle){if(!gesendetSt.includes(e.status)||!/^\d{4}-\d{2}-\d{2}$/.test(e.datum||""))continue;for(const w of wochen)if(e.datum>=w.von&&e.datum<w.bis)w.n++}
  const maxW=Math.max(1,...wochen.map(w=>w.n));
  let links=`<div class="gruss">${gruss}</div><div class="gruss-unter">${offen?`${offen} Einträge warten auf dich.`:"Alles erledigt – super!"}</div>`;
  links+=`<div class="karte"><div style="display:flex;justify-content:space-between;font-size:14px"><b>Heute erledigt</b><span style="color:var(--grau)">${fertig} von ${offen+fertig}</span></div><div class="balken"><div style="width:${proz}%"></div></div></div>`;
- if(z.antwort)links+=`<button class="band gelb" data-sprung="verwaltungen:antwort"><span class="sym">${ic("antwort")}</span><span><b>${z.antwort} ${z.antwort===1?"Antwort":"Antworten"}</b> erhalten – jetzt anschauen</span></button>`;
+ {const zielV=zeilen.some(x=>GESPRAECH.includes(x.status))?"verwaltungen":"partner";
+  if(z.antwort)links+=`<button class="band gelb" data-sprung="${zielV}:gespraech"><span class="sym">${ic("antwort")}</span><span><b>${z.antwort} neue ${z.antwort===1?"Antwort":"Antworten"}</b> – jetzt zurückmelden</span></button>`;
+  if(z.offerteAlt){const zielO=zeilen.some(x=>x.status==="offerte"&&tageSeit(x.datum)>=OFFERTE_TAGE)?"verwaltungen":"partner";links+=`<button class="band gelb" data-sprung="${zielO}:gespraech"><span class="sym">${ic("brief")}</span><span><b>${z.offerteAlt} ${z.offerteAlt===1?"Offerte ist":"Offerten sind"} seit über ${OFFERTE_TAGE} Tagen offen</b> – kurz nachfragen</span></button>`}}
  links+=`<div class="abschnitt">Zu prüfen</div><div class="raster vier">
   ${kachel("verwaltungen","bereit",z.v,"Verwaltungen")}
   ${kachel("bau","neu",z.b,"Baugesuche")}
@@ -683,7 +691,7 @@ function startSeite(){
   links+=`<div class="abschnitt">Versand</div><div class="band ${plan.length?"gruen":""}"><span class="sym">${ic("senden")}</span><span>${plan.length?`<b>${naechste} ${naechste===1?"Mail geht":"Mails gehen"} ${tagText(erster)} raus</b>${plan.length>naechste?`<br><span style="color:var(--grau);font-size:13px">Alle ${plan.length} geplanten Mails sind bis ${tagText(letzter).replace("am ","")} verschickt</span>`:""}`:`Nichts freigegeben – nächster Versand ${tagText(erster)} um 8:37`}</span></div>`;}
  let rechts=`<div class="abschnitt">Erfolg</div><div class="raster">
   <div class="kachel"><div class="n">Diese Woche gesendet</div><div class="z">${wochen[5].n}</div></div>
-  <div class="kachel"><div class="n">Offene Antworten</div><div class="z">${z.antwort}</div></div>
+  <div class="kachel"><div class="n">Im Gespräch</div><div class="z">${z.gespraech}</div></div>
   <div class="kachel"><div class="n">Bisher angeschrieben</div><div class="z">${z.gesendet}</div></div>
   <div class="kachel"><div class="n">Kunden</div><div class="z">${z.kunden}</div></div></div>`;
  rechts+=`<div class="karte" style="margin-top:10px"><b style="font-size:14px">Gesendete Mails pro Woche</b><div class="woche">${wochen.map(w=>`<div><b>${w.n||""}</b><i style="height:${Math.round(w.n/maxW*60)}px"></i>${w.name}</div>`).join("")}</div></div>`;
@@ -702,10 +710,10 @@ function kachel(m,tab,z,name){return `<button class="kachel" data-sprung="${m}:$
 function aktuelleListe(tabWahl){
  const t=tabWahl||ansicht[modus];
  const passt={
-  verwaltungen:o=>t==="alle"||(t==="ohne"?["neu","keine_mail"].includes(o.status):o.status===t),
-  bau:e=>t==="alle"||(t==="erledigt"?["gesendet","brief","erledigt"].includes(e.status):e.status===t),
+  verwaltungen:o=>t==="alle"||(TAB_STATUS[t]?TAB_STATUS[t].includes(o.status):o.status===t),
+  bau:e=>t==="alle"||(t==="erledigt"?TAB_STATUS.erledigt.includes(e.status):e.status===t),
   nf:e=>t==="alle"||e.status===t,
-  partner:e=>t==="alle"||e.status===t}[modus];
+  partner:e=>t==="alle"||(t==="gespraech"?GESPRAECH.includes(e.status):e.status===t)}[modus];
  const quelle={verwaltungen:zeilen,bau:bau,nf:nf,partner:partner}[modus];
  const q=suche.toLowerCase();
  return quelle.filter(passt).filter(e=>!artFilter||e.art===artFilter)
@@ -715,7 +723,7 @@ function aktuelleListe(tabWahl){
 }
 function leiste(){
  const quelle={verwaltungen:zeilen,bau:bau,nf:nf,partner:partner}[modus];
- const zaehle=k=>k==="alle"?quelle.length:modus==="verwaltungen"&&k==="ohne"?quelle.filter(o=>["neu","keine_mail"].includes(o.status)).length:modus==="bau"&&k==="erledigt"?quelle.filter(e=>["gesendet","brief","erledigt"].includes(e.status)).length:quelle.filter(e=>e.status===k).length;
+ const zaehle=k=>k==="alle"?quelle.length:(TAB_STATUS[k]&&!(modus==="bau"&&k!=="erledigt"))?quelle.filter(e=>TAB_STATUS[k].includes(e.status)).length:quelle.filter(e=>e.status===k).length;
  let h=`<div class="leiste"><div class="chips">`+Object.entries(TABS[modus]).map(([k,n])=>`<button class="chip ${ansicht[modus]===k?"on":""}" data-tab="${k}">${n} <span style="opacity:.7">${zaehle(k)}</span></button>`).join("")+`</div>`;
  const arten=modus==="nf"?NF_ART:modus==="partner"?P_ART:null;
  if(arten)h+=`<div class="chips" style="margin-top:6px"><button class="chip klein ${!artFilter?"on":""}" data-art="">Alle Arten</button>`+Object.entries(arten).map(([k,n])=>`<button class="chip klein ${artFilter===k?"on":""}" data-art="${k}">${n}</button>`).join("")+`</div>`;
@@ -754,13 +762,21 @@ function huelle(typ,e,html){
  return `<div class="wisch" data-id="${esc(id)}" data-rechts="${w[0]}" data-links="${w[1]}"><div class="hinweis"><span>${typ==="b"?ic("stern")+" Merken":ic("senden")+" Senden"}</span><span>Weglegen ${ic("x")}</span></div>${html}</div>`;
 }
 function sprachKnoepfe(typ,id,sp){return `<label>Sprache der Mail</label><div class="sprachen">${["de","fr","beide"].map(s=>`<button class="${s===sp?"on":""}" data-a="sprache" data-typ="${typ}" data-id="${esc(id)}" data-s="${s}">${SPRACHKURZ[s]}</button>`).join("")}</div>`}
-function statusPille(st){const c=["antwort","kunde","gesendet","nachgefasst"].includes(st)?"gruen":["stop","abgelehnt","gesperrt","nein"].includes(st)?"rot":st==="freigegeben"?"gelb":"";return `<span class="pille ${c}">${esc(STATUS_NAME[st]||st)}</span>`}
+function statusPille(st){const c=["antwort","besichtigung","offerte","kunde","gesendet","nachgefasst"].includes(st)?"gruen":["stop","abgelehnt","gesperrt","nein"].includes(st)?"rot":st==="freigegeben"?"gelb":"";return `<span class="pille ${c}">${esc(STATUS_NAME[st]||st)}</span>`}
+function stufenKnoepfe(typ,id,st){
+ const b=(stufe,text,cls)=>`<button class="k ${cls}" data-a="stufe" data-typ="${typ}" data-id="${esc(id)}" data-s="${stufe}">${text}</button>`;
+ const weiter=st==="antwort"?b("besichtigung","Besichtigung vereinbart","haupt")+b("offerte","Offerte gesendet",""):st==="besichtigung"?b("offerte","Offerte gesendet","haupt"):b("kunde",ic("pokal")+" Auftrag erhalten","haupt");
+ return `<div class="knoepfe" style="flex-wrap:wrap">${weiter}${b("abgelehnt","Kein Interesse","rot")}</div>`;
+}
 function aufKnopf(key){return `<button class="auf" data-a="auf" data-key="${esc(key)}" aria-label="Details">${ic(offen.has(key)?"hoch":"runter")}</button>`}
 function verlauf(o,typ){
  let s="";const id=typ==="v"?o.firma:o.id;
  if(o.status==="gesendet"&&o.datum){const d=versandPlan().get(typ+"|"+id);s+=`<div class="info">Gesendet am <b>${datumCH(o.datum)}</b> · Nachfass-Mail ${d?"<b>"+tagText(d)+"</b>":"automatisch ab <b>"+plusTage(o.datum,NACHFASS_TAGE)+"</b>"}</div>`}
  if(o.status==="nachgefasst"&&o.datum)s+=`<div class="info">Nachfass-Mail gesendet am <b>${datumCH(o.datum)}</b> · danach kommt nichts mehr</div>`;
  if(o.status==="antwort")s+=`<div class="info gruen">Hat geantwortet – bitte persönlich zurückmelden</div>`;
+ if(o.status==="besichtigung")s+=`<div class="info gruen">Besichtigung vereinbart${o.datum?" am <b>"+datumCH(o.datum)+"</b>":""} – danach Offerte schicken</div>`;
+ if(o.status==="offerte"){const t=tageSeit(o.datum);s+=`<div class="info ${t>=OFFERTE_TAGE?"":"gruen"}" style="${t>=OFFERTE_TAGE?"background:var(--gelb);color:#6b4b00":""}">Offerte gesendet${o.datum?" am <b>"+datumCH(o.datum)+"</b>":""}${t>=OFFERTE_TAGE?` · seit ${t} Tagen offen – kurz nachfragen`:""}</div>`}
+ if(o.status==="kunde")s+=`<div class="info gruen">${ic("pokal")} Auftrag erhalten${o.datum?" am <b>"+datumCH(o.datum)+"</b>":""}</div>`;
  if(o.status==="freigegeben")s+=`<div class="info">${gehtRaus(typ,id)}</div>`;
  if(o.status==="stop")s+=`<div class="info">Will keine Mails – wird nie mehr angeschrieben</div>`;
  return s;
@@ -776,7 +792,7 @@ function vKarte(o){
  if(st==="bereit")k+=`<div class="knoepfe"><button class="k haupt" data-a="vsenden" data-id="${id}">${ic("senden")} Senden</button><button class="k sym" data-a="ansehen" data-typ="v" data-id="${id}" aria-label="Mail ansehen">${ic("auge")}</button><button class="k sym rot" data-a="vnein" data-id="${id}" aria-label="Nicht anschreiben">${ic("x")}</button></div>`;
  else if(st==="freigegeben")k+=`<div class="knoepfe"><button class="k breit" data-a="vzurueck" data-id="${id}">Nicht senden</button><button class="k sym" data-a="ansehen" data-typ="v" data-id="${id}" aria-label="Mail ansehen">${ic("auge")}</button></div>`;
  else if(nachfassPhase)k+=`<div class="knoepfe"><button class="k haupt" data-a="vantwort" data-id="${id}">Antwort erhalten</button><button class="k rot" data-a="vstop" data-id="${id}">STOP</button></div>`;
- else if(st==="antwort")k+=`<div class="knoepfe"><button class="k haupt" data-a="vkunde" data-id="${id}">${ic("pokal")} Ist jetzt Kunde</button></div>`;
+ else if(GESPRAECH.includes(st))k+=stufenKnoepfe("v",o.firma,st);
  else if(["neu","keine_mail"].includes(st))k+=`<div class="links"><a href="${esc(sucheLink(o.firma,o.ort))}" target="_blank" rel="noopener">${ic("suche")} Mail-Adresse suchen</a></div>`;
  if(offen.has(key)){
   k+=`<div class="details">`;
@@ -823,7 +839,7 @@ function pKarte(e){
  if(st==="neu")k+=`<div class="knoepfe"><button class="k haupt" data-a="psenden" data-id="${id}">${e.email?ic("senden")+" Senden":"Mail-Adresse eintragen"}</button><button class="k sym" data-a="ansehen" data-typ="p" data-id="${id}" aria-label="Mail ansehen">${ic("auge")}</button><button class="k sym rot" data-a="pnein" data-id="${id}" aria-label="Weglegen">${ic("x")}</button></div>`;
  else if(st==="freigegeben")k+=`<div class="knoepfe"><button class="k breit" data-a="pzurueck" data-id="${id}">Nicht senden</button><button class="k sym" data-a="ansehen" data-typ="p" data-id="${id}" aria-label="Mail ansehen">${ic("auge")}</button></div>`;
  else if(nachfassPhase)k+=`<div class="knoepfe"><button class="k haupt" data-a="pantwort" data-id="${id}">Antwort erhalten</button><button class="k rot" data-a="pstop" data-id="${id}">STOP</button></div>`;
- else if(st==="antwort")k+=`<div class="knoepfe"><button class="k haupt" data-a="pkunde" data-id="${id}">${ic("pokal")} Ist jetzt Kunde</button></div>`;
+ else if(GESPRAECH.includes(st))k+=stufenKnoepfe("p",e.id,st);
  else if(st==="nein")k+=`<div class="knoepfe"><button class="k breit" data-a="pzurueck" data-id="${id}">Doch anschauen</button></div>`;
  if(offen.has(key)){
   k+=`<div class="details">`;
@@ -950,6 +966,12 @@ async function aktion(b){
    case "vsenden":await setze("v",id,{status:"freigegeben"},"Freigegeben: "+id,true,"Freigegeben ✓");break;
    case "vnein":await setze("v",id,{status:"abgelehnt"},"Abgelehnt: "+id,true,"Wird nicht angeschrieben");break;
    case "vzurueck":await setze("v",id,{status:"bereit"},"Zurück: "+id,false,"Zurück bei «Zu prüfen»");break;
+   case "stufe":{
+    const typ=b.dataset.typ,s2=b.dataset.s,o=finde(typ,id);
+    const text={besichtigung:"Besichtigung vermerkt ✓",offerte:"Offerte vermerkt – Erinnerung in "+OFFERTE_TAGE+" Tagen",kunde:"Super – neuer Auftrag 🎉",abgelehnt:"Als «kein Interesse» vermerkt"}[s2];
+    const felder={status:typ==="p"&&s2==="abgelehnt"?"nein":s2,datum:heuteIso()};
+    if(s2==="abgelehnt")felder.notiz=((o&&o.notiz)?o.notiz+" | ":"")+"Kein Interesse "+datumCH(heuteIso());
+    setze(typ,id,felder,"Stufe: "+s2,true,text);break}
    case "vantwort":await setze("v",id,{status:"antwort"},"Antwort erhalten: "+id,true,"Antwort vermerkt ✓");break;
    case "vstop":if(!confirm(id+" will keine Mails mehr (STOP)?")){b.disabled=false;return}await setze("v",id,{status:"stop"},"STOP: "+id,true,"STOP vermerkt");break;
    case "vkunde":await setze("v",id,{status:"kunde"},"Neuer Kunde: "+id,true,"Super – neuer Kunde 🎉");break;

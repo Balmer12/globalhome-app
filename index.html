@@ -183,6 +183,10 @@ nav .lang{display:none}
  .start{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0 24px}
  #toast{bottom:24px}
 }
+.leitfaden{margin-top:10px;font-size:13.5px;background:#f7f2ee;border-radius:10px;padding:8px 12px}
+.leitfaden summary{cursor:pointer;font-weight:600;color:#523223}
+.leitfaden p{margin:8px 0;line-height:1.5}
+.mail a{color:inherit}
 </style>
 </head>
 <body>
@@ -217,7 +221,7 @@ const BEREICHE={
 const KURZNAME={start:"Start",verwaltungen:"Verwaltung",bau:"Bau",nf:"Firmen",partner:"Partner",objekte:"Objekte"};
 const TABS={
  objekte:{neu:"Neu",freigegeben:"Freigegeben",gesendet:"Gesendet",nein:"Weggelegt",alle:"Alle"},
- verwaltungen:{bereit:"Zu prüfen",freigegeben:"Freigegeben",gesendet:"Gesendet",nachgefasst:"Nachgefasst",gespraech:"Im Gespräch",kunde:"Aufträge",ohne:"Ohne Mail",alle:"Alle"},
+ verwaltungen:{bereit:"Zu prüfen",freigegeben:"Freigegeben",gesendet:"Gesendet",nachgefasst:"Nachgefasst",anrufen:"Anrufen",gespraech:"Im Gespräch",kunde:"Aufträge",ohne:"Ohne Mail",alle:"Alle"},
  bau:{neu:"Neu",gemerkt:"Gemerkt",freigegeben:"Freigegeben",erledigt:"Erledigt",alle:"Alle"},
  nf:{neu:"Neu",freigegeben:"Freigegeben",gesendet:"Gesendet",nein:"Weggelegt",alle:"Alle"},
  partner:{neu:"Zu prüfen",freigegeben:"Freigegeben",gesendet:"Gesendet",nachgefasst:"Nachgefasst",gespraech:"Im Gespräch",kunde:"Aufträge",nein:"Weggelegt",alle:"Alle"}};
@@ -226,6 +230,23 @@ const P_ART={architekt:"Architekt / Planer",gu:"Generalunternehmer",schreiner:"S
 const GESPRAECH=["antwort","besichtigung","offerte"];
 const TAB_STATUS={ohne:["neu","keine_mail"],gespraech:GESPRAECH,erledigt:["gesendet","brief","erledigt"]};
 const OFFERTE_TAGE=7;
+const ANRUF_TAGE=7, ANRUF_PAUSE=2, ANRUF_MAX=3;
+function anrufInfo(o){const [n,d]=String(o.anrufe||"").split("|");return {n:Number(n)||0,d:d||""}}
+function anrufFaellig(o){if(o.status!=="nachgefasst"||!o.datum||tageSeit(o.datum)<ANRUF_TAGE)return false;const a=anrufInfo(o);return a.n<ANRUF_MAX&&(!a.d||tageSeit(a.d)>=ANRUF_PAUSE)}
+function ersterAnruf(){let m="";for(const o of zeilen){let d="";if(o.status==="gesendet"&&o.datum)d=plusIso(o.datum,NACHFASS_TAGE+ANRUF_TAGE);else if(o.status==="nachgefasst"&&o.datum)d=plusIso(o.datum,ANRUF_TAGE);if(d&&(!m||d<m))m=d}return m}
+function plusIso(s,n){const t=datumAusIso(s);t.setDate(t.getDate()+n);while(t.getDay()===0||t.getDay()===6)t.setDate(t.getDate()+1);return isoVon(t)}
+function plusIsoZurueck(o){if(!/^\d{4}-\d{2}-\d{2}$/.test(o.datum||""))return "";const t=datumAusIso(o.datum);t.setDate(t.getDate()-NACHFASS_TAGE);return isoVon(t)}
+function telSuche(o){return "https://www.google.com/search?q="+encodeURIComponent([o.firma,o.ort,"telefon"].filter(Boolean).join(" "))}
+function leitfaden(o){
+ const fr=sprache(o)==="fr",name=(o.kontakt||"").replace(/\s*\(.*\)$/,"");
+ return fr?`<p>«Bonjour${name?" "+esc(name):""}, ici [votre nom] de Global Home à Bienne. Nous vous avons écrit il y a quelques semaines au sujet de travaux de peinture et de plâtrerie pour vos immeubles.»</p>
+ <p>«Est-ce que vous travaillez déjà avec un peintre fixe ? Nous serions heureux de faire un premier petit mandat, par exemple un appartement après un changement de locataire – offre en général sous 48 heures.»</p>
+ <p><b>Si intéressé :</b> demander le nom de la bonne personne et l'adresse mail → bouton «Interesse».</p>`
+ :`<p>«Grüezi${name?" "+esc(name):""}, hier ist [Ihr Name] von Global Home aus Biel. Wir haben Ihnen vor ein paar Wochen wegen Maler- und Gipserarbeiten für Ihre Liegenschaften geschrieben.»</p>
+ <p>«Arbeiten Sie schon mit einem festen Maler zusammen? Gerne übernehmen wir zuerst einen kleineren Auftrag, zum Beispiel eine Wohnung nach einem Mieterwechsel – eine Offerte haben Sie in der Regel innert 48 Stunden.»</p>
+ <p><b>Bei Interesse:</b> nach der zuständigen Person und Mail-Adresse fragen → Knopf «Interesse».</p>`;
+}
+function telLink(t){return "tel:"+String(t||"").replace(/[^\d+]/g,"")}
 function tageSeit(iso){if(!/^\d{4}-\d{2}-\d{2}$/.test(iso||""))return 0;const h=new Date();h.setHours(0,0,0,0);return Math.round((h-datumAusIso(iso))/864e5)}
 const STATUS_NAME={besichtigung:"Besichtigung",offerte:"Offerte offen",bereit:"zu prüfen",neu:"neu",keine_mail:"ohne Mail",freigegeben:"freigegeben",gesendet:"gesendet",nachgefasst:"nachgefasst",antwort:"Antwort",stop:"STOP",kunde:"Kunde",abgelehnt:"abgelehnt",gesperrt:"gesperrt",nein:"weggelegt",gemerkt:"gemerkt",brief:"Brief",erledigt:"erledigt"};
 const BAU_DATEI="baugesuche.json", NF_DATEI="neufirmen.json", P_DATEI="partner.json";
@@ -257,6 +278,7 @@ const ICON={
  ab:'<path d="M9 5H5v14h4"/><path d="M15 8l4 4-4 4M19 12H9"/>',
  blitz:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
  undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+ tel:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
  liste:'<rect x="3" y="4" width="5" height="5" rx="1"/><path d="M11 6.5h10"/><rect x="3" y="14" width="5" height="5" rx="1"/><path d="M11 16.5h10"/>'};
 function ic(n){return `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]||""}</svg>`}
 const FARBE={verwaltungen:"v",bau:"b",nf:"n",partner:"p",objekte:"o"};
@@ -359,7 +381,7 @@ async function api(datei,methode,body){
 async function laden(){
  const d=await api(DATEI,"GET");sha=d.sha;
  const z=b64zuText(d.content).split(/\r?\n/).filter(l=>l.trim()!=="");
- kopf=z[0].split(";");
+ kopf=z[0].split(";");for(const f of ["telefon","kontakt","anrufe"])if(!kopf.includes(f))kopf.push(f);
  zeilen=z.slice(1).map(l=>{const t=l.split(";");const o={};kopf.forEach((k,i)=>o[k]=t[i]||"");return o});
 }
 function alsText(){return [kopf.join(";"),...zeilen.map(o=>kopf.map(k=>String(o[k]||"").replace(/[;\r\n]/g," ")).join(";"))].join("\n")+"\n"}
@@ -715,6 +737,7 @@ function startSeite(){
  links+=`<div class="karte"><div style="display:flex;justify-content:space-between;font-size:14px"><b>Heute erledigt</b><span style="color:var(--grau)">${fertig} von ${offen+fertig}</span></div><div class="balken"><div style="width:${proz}%"></div></div></div>`;
  {const zielV=zeilen.some(x=>GESPRAECH.includes(x.status))?"verwaltungen":"partner";
   if(z.antwort)links+=`<button class="band gelb" data-sprung="${zielV}:gespraech"><span class="sym">${ic("antwort")}</span><span><b>${z.antwort} neue ${z.antwort===1?"Antwort":"Antworten"}</b> – jetzt zurückmelden</span></button>`;
+  {const nA=zeilen.filter(anrufFaellig).length;if(nA)links+=`<button class="band gelb" data-sprung="verwaltungen:anrufen"><span class="sym">${ic("tel")}</span><span><b>${nA} ${nA===1?"Verwaltung":"Verwaltungen"} anrufen</b> – keine Antwort auf Mail und Nachfass-Mail</span></button>`}
   if(z.offerteAlt){const zielO=zeilen.some(x=>x.status==="offerte"&&tageSeit(x.datum)>=OFFERTE_TAGE)?"verwaltungen":"partner";links+=`<button class="band gelb" data-sprung="${zielO}:gespraech"><span class="sym">${ic("brief")}</span><span><b>${z.offerteAlt} ${z.offerteAlt===1?"Offerte ist":"Offerten sind"} seit über ${OFFERTE_TAGE} Tagen offen</b> – kurz nachfragen</span></button>`}}
  links+=`<div class="abschnitt">Zu prüfen</div><div class="raster vier">
   ${kachel("verwaltungen","bereit",z.v,"Verwaltungen")}
@@ -737,7 +760,7 @@ function startSeite(){
   :`<b>iPhone:</b> in Safari unten auf «Teilen» tippen → «Zum Home-Bildschirm».<br><b>Android:</b> in Chrome oben rechts auf ⋮ → «Zum Startbildschirm hinzufügen».<div class="knoepfe" style="justify-content:flex-start"><button class="k" data-a="apptippzu">Ok, verstanden</button></div>`)+`</div>`;
  }
  rechts+=`<div class="abschnitt">Automatisch jeden Werktag</div><div class="karte" style="font-size:13.5px;line-height:1.9;color:#4a3a30">
-  6:47 Neue Firmen aus dem Handelsregister<br>7:07 Partner aus Baugesuchen sammeln<br>7:17 Baugesuche und Ausschreibungen<br>8:07 Antworten und unzustellbare Mails erkennen<br>8:37 Versand, danach eine Zusammenfassung an info@<br><span style="color:var(--grau)">Montag: Wochenbericht · Dienstag: Objekt-Radar · monatlich: neue Verwaltungen und Gemeinden</span></div>
+  6:47 Neue Firmen aus dem Handelsregister<br>7:07 Partner aus Baugesuchen sammeln<br>7:17 Baugesuche und Ausschreibungen<br>8:07 Antworten und unzustellbare Mails erkennen<br>8:37 Versand, danach eine Zusammenfassung an info@<br>11:17 Telefonnummern und Ansprechpersonen suchen<br><span style="color:var(--grau)">Montag: Wochenbericht · Dienstag: Objekt-Radar · monatlich: neue Verwaltungen und Gemeinden</span></div>
   <div style="text-align:center;margin-top:16px"><button class="chip" data-a="ab">${ic("ab")} Abmelden</button></div>`;
  return `<div class="start"><div>${links}</div><div>${rechts}</div></div>`;
 }
@@ -746,7 +769,7 @@ function kachel(m,tab,z,name){return `<button class="kachel" data-sprung="${m}:$
 function aktuelleListe(tabWahl){
  const t=tabWahl||ansicht[modus];
  const passt={
-  verwaltungen:o=>t==="alle"||(TAB_STATUS[t]?TAB_STATUS[t].includes(o.status):o.status===t),
+  verwaltungen:o=>t==="alle"||(t==="anrufen"?anrufFaellig(o):TAB_STATUS[t]?TAB_STATUS[t].includes(o.status):o.status===t),
   bau:e=>t==="alle"||(t==="erledigt"?TAB_STATUS.erledigt.includes(e.status):e.status===t),
   nf:e=>t==="alle"||e.status===t,
   partner:e=>t==="alle"||(t==="gespraech"?GESPRAECH.includes(e.status):e.status===t),
@@ -756,11 +779,11 @@ function aktuelleListe(tabWahl){
  return quelle.filter(passt).filter(e=>!artFilter||e.art===artFilter)
   .filter(e=>!q||[e.firma,e.ort,e.email,e.projekt,e.gemeinde,e.zweck,e.strasse,(e.kontakte||[]).map(k=>k.name).join(" ")].join(" ").toLowerCase().includes(q))
   .filter(e=>modus==="bau"||!gebietFilter||e.gebiet===gebietFilter)
-  .map((e,i)=>[e,i]).sort((a,b)=>modus==="bau"?a[1]-b[1]:((GEBIET_RANG[a[0].gebiet]??5)-(GEBIET_RANG[b[0].gebiet]??5))||a[1]-b[1]).map(x=>x[0]);
+  .map((e,i)=>[e,i]).sort((a,b)=>modus==="bau"?a[1]-b[1]:(t==="anrufen"&&anrufInfo(a[0]).n!==anrufInfo(b[0]).n)?anrufInfo(a[0]).n-anrufInfo(b[0]).n:((GEBIET_RANG[a[0].gebiet]??5)-(GEBIET_RANG[b[0].gebiet]??5))||a[1]-b[1]).map(x=>x[0]);
 }
 function leiste(){
  const quelle={verwaltungen:zeilen,bau:bau,nf:nf,partner:partner,objekte:objekte}[modus];
- const zaehle=k=>k==="alle"?quelle.length:(TAB_STATUS[k]&&!(modus==="bau"&&k!=="erledigt"))?quelle.filter(e=>TAB_STATUS[k].includes(e.status)).length:quelle.filter(e=>e.status===k).length;
+ const zaehle=k=>k==="alle"?quelle.length:k==="anrufen"?quelle.filter(anrufFaellig).length:(TAB_STATUS[k]&&!(modus==="bau"&&k!=="erledigt"))?quelle.filter(e=>TAB_STATUS[k].includes(e.status)).length:quelle.filter(e=>e.status===k).length;
  let h=`<div class="leiste"><div class="chips">`+Object.entries(TABS[modus]).map(([k,n])=>`<button class="chip ${ansicht[modus]===k?"on":""}" data-tab="${k}">${n} <span style="opacity:.7">${zaehle(k)}</span></button>`).join("")+`</div>`;
  const arten=modus==="nf"?NF_ART:modus==="partner"?P_ART:null;
  if(arten)h+=`<div class="chips" style="margin-top:6px"><button class="chip klein ${!artFilter?"on":""}" data-art="">Alle Arten</button>`+Object.entries(arten).map(([k,n])=>`<button class="chip klein ${artFilter===k?"on":""}" data-art="${k}">${n}</button>`).join("")+`</div>`;
@@ -780,7 +803,9 @@ function liste(){
  const l=aktuelleListe();
  if(!l.length){
   const leer={verwaltungen:"Keine Verwaltungen in dieser Liste.",bau:"Keine Baugesuche in dieser Liste.",nf:"Keine neuen Firmen in dieser Liste.",partner:"Keine Partner in dieser Liste.",objekte:"Keine Mietobjekte in dieser Liste. Der Objekt-Radar schaut jeden Dienstag auf den Websites der Verwaltungen nach."}[modus];
-  return h+`<div class="leer-hinweis"><span class="gross">${ic("ok")}</span>${suche||artFilter?"Nichts gefunden.":leer}</div>`;
+  let leerText=leer;
+  if(modus==="verwaltungen"&&ansicht.verwaltungen==="anrufen"){const d=ersterAnruf();leerText=`Hier erscheinen Verwaltungen, die ${ANRUF_TAGE} Tage nach der Nachfass-Mail noch nicht geantwortet haben – mit Ansprechperson und Telefonnummer.`+(d?`<br>Die ersten kommen voraussichtlich <b>${tagText(datumAusIso(d))}</b>.`:"")}
+  return h+`<div class="leer-hinweis"><span class="gross">${ic("ok")}</span>${suche||artFilter?"Nichts gefunden.":leerText}</div>`;
  }
  if(istHandy()&&!lies("wischtipp")&&["bereit","neu"].includes(ansicht[modus]))h+=`<div class="tipp"><span style="flex:1">Tipp: Karte nach <b>rechts wischen</b> = ${modus==="bau"?"Merken":"Senden"}, nach <b>links</b> = Weglegen.</span><button data-a="wischtippzu">Ok</button></div>`;
  const fn={verwaltungen:vKarte,bau:bKarte,nf:nKarte,partner:pKarte,objekte:oKarte}[modus];
@@ -824,10 +849,20 @@ function vKarte(o){
  let k=`<div class="karte f-v"><div class="kopf"><div class="wer"><h3>${esc(o.firma)} ${ansicht.verwaltungen==="alle"?statusPille(st):""}</h3>
   <div class="unter">${esc(o.ort)}${o.website?" · "+esc(o.website):""} · ${SPRACHKURZ[sp]}</div></div>${aufKnopf(key)}</div>`;
  k+=o.email?`<div class="mail">${ic("mail")} ${esc(o.email)}</div>`:`<div class="mail leer">Keine Mail-Adresse</div>`;
- k+=verlauf(o,"v");
+ const anruf=anrufFaellig(o)&&ansicht.verwaltungen!=="alle";
+ if(o.kontakt||o.telefon)k+=`<div class="mail">${ic("tel")} ${o.kontakt?esc(o.kontakt)+(o.telefon?" · ":""):""}${o.telefon?`<a href="${esc(telLink(o.telefon))}">${esc(o.telefon)}</a>`:""}</div>`;
+ if(anruf){const a=anrufInfo(o);k+=`<div class="info" style="background:var(--gelb);color:#6b4b00">Keine Antwort auf Mail (${datumCH(plusIsoZurueck(o))}) und Nachfass-Mail (${datumCH(o.datum)}) – jetzt anrufen${a.n?` · schon ${a.n}× nicht erreicht, zuletzt ${datumCH(a.d)}`:""}</div>`}
+ else k+=verlauf(o,"v");
+ if(o.status==="nachgefasst"&&anrufInfo(o).n>=ANRUF_MAX)k+=`<div class="info">${ANRUF_MAX}× telefonisch nicht erreicht</div>`;
  if(o.notiz&&o.notiz!=="Gefunden im Handelsregister")k+=`<div class="text">${ic("notiz")} ${esc(o.notiz)}</div>`;
  if(st==="bereit")k+=`<div class="knoepfe"><button class="k haupt" data-a="vsenden" data-id="${id}">${ic("senden")} Senden</button><button class="k sym" data-a="ansehen" data-typ="v" data-id="${id}" aria-label="Mail ansehen">${ic("auge")}</button><button class="k sym rot" data-a="vnein" data-id="${id}" aria-label="Nicht anschreiben">${ic("x")}</button></div>`;
  else if(st==="freigegeben")k+=`<div class="knoepfe"><button class="k breit" data-a="vzurueck" data-id="${id}">Nicht senden</button><button class="k sym" data-a="ansehen" data-typ="v" data-id="${id}" aria-label="Mail ansehen">${ic("auge")}</button></div>`;
+ else if(anruf){
+  k+=(o.telefon?`<div class="knoepfe"><a class="k haupt breit" href="${esc(telLink(o.telefon))}" style="text-decoration:none;justify-content:center">${ic("tel")} ${esc(o.telefon)} anrufen</a></div>`
+   :`<div class="links"><a href="${esc(telSuche(o))}" target="_blank" rel="noopener">${ic("suche")} Telefonnummer suchen</a><button class="k klein" data-a="auf" data-key="${esc(key)}">Nummer eintragen</button></div>`);
+  k+=`<details class="leitfaden"><summary>Was sage ich am Telefon?</summary><div>${leitfaden(o)}</div></details>`;
+  k+=`<div class="knoepfe" style="flex-wrap:wrap"><button class="k haupt" data-a="tinteresse" data-id="${id}">${ic("ok")} Interesse</button><button class="k" data-a="tnicht" data-id="${id}">Nicht erreicht</button><button class="k rot" data-a="tnein" data-id="${id}">Kein Interesse</button></div>`;
+ }
  else if(nachfassPhase)k+=`<div class="knoepfe"><button class="k haupt" data-a="vantwort" data-id="${id}">Antwort erhalten</button><button class="k rot" data-a="vstop" data-id="${id}">STOP</button></div>`;
  else if(GESPRAECH.includes(st))k+=stufenKnoepfe("v",o.firma,st);
  else if(["neu","keine_mail"].includes(st))k+=`<div class="links"><a href="${esc(sucheLink(o.firma,o.ort))}" target="_blank" rel="noopener">${ic("suche")} Mail-Adresse suchen</a></div>`;
@@ -835,6 +870,8 @@ function vKarte(o){
   k+=`<div class="details">`;
   if(!["kunde","stop","gesperrt"].includes(st)){
    k+=`<label>E-Mail</label><input id="f_email_${fid}" value="${esc(o.email)}" inputmode="email">
+   <label>Ansprechperson</label><input id="f_kontakt_${fid}" value="${esc(o.kontakt)}" placeholder="z.B. Peter Muster (Geschäftsführer)">
+   <label>Telefon</label><input id="f_telefon_${fid}" value="${esc(o.telefon)}" inputmode="tel" placeholder="032 123 45 67">
    <label>Sprache</label><select id="f_sprache_${fid}">${["de","fr","beide"].map(s=>`<option value="${s}"${sp===s?" selected":""}>${SPRACHNAME[s]}</option>`).join("")}</select>
    <label>Gebiet</label><select id="f_gebiet_${fid}">${GEBIETE.map(x=>`<option${g===x?" selected":""}>${x}</option>`).join("")}</select>
    <label>Notiz</label><textarea id="f_notiz_${fid}" rows="2">${esc(o.notiz)}</textarea>
@@ -1028,11 +1065,14 @@ async function aktion(b){
     const felder={status:typ==="p"&&s2==="abgelehnt"?"nein":s2,datum:heuteIso()};
     if(s2==="abgelehnt")felder.notiz=((o&&o.notiz)?o.notiz+" | ":"")+"Kein Interesse "+datumCH(heuteIso());
     setze(typ,id,felder,"Stufe: "+s2,true,text);break}
+   case "tinteresse":{const o=finde("v",id);setze("v",id,{status:"antwort",datum:heuteIso(),notiz:((o&&o.notiz)?o.notiz+" | ":"")+"Telefon: Interesse "+datumCH(heuteIso())},"Telefon: Interesse "+id,true,"Super – steht jetzt bei «Im Gespräch»");break}
+   case "tnein":{const o=finde("v",id);setze("v",id,{status:"abgelehnt",notiz:((o&&o.notiz)?o.notiz+" | ":"")+"Telefon: kein Interesse "+datumCH(heuteIso())},"Telefon: kein Interesse "+id,true,"Als «kein Interesse» vermerkt");break}
+   case "tnicht":{const o=finde("v",id),n=anrufInfo(o).n+1;setze("v",id,{anrufe:n+"|"+heuteIso()},"Telefon: nicht erreicht "+id,true,n>=ANRUF_MAX?`${ANRUF_MAX}× nicht erreicht – kommt nicht mehr auf die Liste`:`Nicht erreicht – kommt in ${ANRUF_PAUSE} Tagen wieder`);break}
    case "vantwort":await setze("v",id,{status:"antwort"},"Antwort erhalten: "+id,true,"Antwort vermerkt ✓");break;
    case "vstop":if(!confirm(id+" will keine Mails mehr (STOP)?")){b.disabled=false;return}await setze("v",id,{status:"stop"},"STOP: "+id,true,"STOP vermerkt");break;
    case "vkunde":await setze("v",id,{status:"kunde"},"Neuer Kunde: "+id,true,"Super – neuer Kunde 🎉");break;
    case "vspeichern":{
-    const v={email:wert("f_email_"+encodeURIComponent(id)),sprache:wert("f_sprache_"+encodeURIComponent(id)),gebiet:wert("f_gebiet_"+encodeURIComponent(id)),notiz:wert("f_notiz_"+encodeURIComponent(id))};
+    const v={email:wert("f_email_"+encodeURIComponent(id)),kontakt:wert("f_kontakt_"+encodeURIComponent(id)),telefon:wert("f_telefon_"+encodeURIComponent(id)),sprache:wert("f_sprache_"+encodeURIComponent(id)),gebiet:wert("f_gebiet_"+encodeURIComponent(id)),notiz:wert("f_notiz_"+encodeURIComponent(id))};
     if(v.email&&!gueltig(v.email)){melde("Die E-Mail-Adresse stimmt nicht");b.disabled=false;return}
     await aendern("v",id,o=>{Object.assign(o,v);if(v.email&&["neu","keine_mail"].includes(o.status))o.status="bereit"},"Bearbeitet: "+id);
     offen.delete("v|"+id);melde("Gespeichert ✓");break}
@@ -1086,7 +1126,7 @@ async function aktion(b){
   zeige();
  }catch(err){melde("Fehler: "+err.message);b.disabled=false;if(b.wischen)zeige()}
 }
-const ENTSCHEID=["osenden","onein","vsenden","vnein","nsenden","nnein","psenden","pnein","bmerken","bnein","berledigt","bfreigeben"];
+const ENTSCHEID=["tinteresse","tnein","tnicht","osenden","onein","vsenden","vnein","nsenden","nnein","psenden","pnein","bmerken","bnein","berledigt","bfreigeben"];
 function warte(ms){return new Promise(r=>setTimeout(r,ms))}
 
 /* ---------- Wischen auf dem Handy ---------- */
